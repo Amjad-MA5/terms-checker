@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Red-Flagger</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="top">
+      <img src="../icons/icon-48.png" alt="" width="28" height="28" />
+      <div>
+        <h1>Red-Flagger</h1>
+        <p class="tagline">Fine print, in plain English</p>
+      </div>
+    </header>
+
+    <main>
+      <section id="status" class="status" aria-live="polite">
+        <p class="muted">Checking this tab…</p>
+      </section>
+
+      <section class="controls" aria-label="Settings for this tab">
+        <label class="switch">
+          <span>
+            <strong>Check pages automatically</strong>
+            <small>Signup &amp; checkout pages on every site</small>
+          </span>
+          <input type="checkbox" id="enabled" role="switch" />
+        </label>
+        <label class="switch" id="site-row" hidden>
+          <span>
+            <strong>Pause on <span id="site"></span></strong>
+            <small>Don’t check this site automatically</small>
+          </span>
+          <input type="checkbox" id="paused" role="switch" />
+        </label>
+      </section>
+    </main>
+
+    <footer class="bottom">
+      <a href="#" id="open-settings">Settings</a>
+      <span>Runs on your device · Not legal advice</span>
+    </footer>
+
+    <script src="../shared/settings.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

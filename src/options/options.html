@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Red-Flagger settings</title>
+    <link rel="icon" href="../icons/icon-32.png" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="brand">
+        <img src="../icons/icon-128.png" alt="" width="56" height="56" />
+        <div>
+          <h1>Terms &amp; Conditions Red-Flagger</h1>
+          <p>Reads the fine print on signup and checkout pages so you don’t have to.</p>
+        </div>
+      </header>
+
+      <section id="permission" class="callout warn" hidden>
+        <div>
+          <h2>One more step</h2>
+          <p>Your browser hasn’t given Red-Flagger access to websites yet, so it can’t read any fine print.</p>
+        </div>
+        <button type="button" class="btn" id="grant">Allow access</button>
+      </section>
+
+      <section id="welcome" class="welcome" hidden>
+        <h2>You’re all set 🎉</h2>
+        <p>There’s nothing else to do. Next time you’re about to sign up for something or pay, Red-Flagger reads the small print and shows a single banner like this:</p>
+        <div class="demo" aria-hidden="true">
+          <div class="demo-bar">
+            <span class="demo-shield">!</span>
+            <div>
+              <strong>Watch out: 3 red flags before you sign up</strong>
+              <small>Here’s what you’d be agreeing to, in plain English.</small>
+            </div>
+          </div>
+          <div class="demo-chips">
+            <span class="chip high">🔁 Auto-renews</span>
+            <span class="chip high">⚖️ No court (arbitration)</span>
+            <span class="chip high">💸 May sell your data</span>
+            <span class="chip good">✅ Cancel anytime</span>
+          </div>
+        </div>
+        <ol class="steps">
+          <li><strong>Glance</strong> at the coloured chips: red means watch out, amber means heads up.</li>
+          <li><strong>Click</strong> any chip to see what it means, what you can do, and the exact sentence it came from.</li>
+          <li><strong>Click the toolbar icon</strong> to scan any page by hand, including a Terms page you’re reading.</li>
+        </ol>
+      </section>
+
+      <section class="card">
+        <h2>Settings</h2>
+        <label class="row">
+          <span>
+            <strong>Check signup &amp; checkout pages automatically</strong>
+            <small>When off, nothing runs until you click “Scan this page” in the toolbar.</small>
+          </span>
+          <input type="checkbox" id="enabled" role="switch" />
+        </label>
+        <label class="row">
+          <span>
+            <strong>Also read linked Terms &amp; Privacy pages</strong>
+            <small>Most traps hide in the documents a form links to. They’re downloaded straight from the website, without your cookies.</small>
+          </span>
+          <input type="checkbox" id="followLinks" role="switch" />
+        </label>
+        <label class="row">
+          <span>
+            <strong>Include common clauses</strong>
+            <small>Show “good to know” boilerplate, such as liability limits, in the details.</small>
+          </span>
+          <input type="checkbox" id="showLow" role="switch" />
+        </label>
+        <div class="row">
+          <span>
+            <strong>Banner position</strong>
+            <small>Where the banner appears on the page.</small>
+          </span>
+          <div class="segmented" role="radiogroup" aria-label="Banner position">
+            <label><input type="radio" name="position" value="top" /> Top</label>
+            <label><input type="radio" name="position" value="bottom" /> Bottom</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Paused sites</h2>
+        <p class="muted" id="paused-empty">None. Use “Don’t check this site” in the banner, or the toolbar menu, to pause a site.</p>
+        <ul id="paused-list" class="paused"></ul>
+      </section>
+
+      <section class="card">
+        <h2>What gets flagged</h2>
+        <div id="rule-list" class="rules"></div>
+      </section>
+
+      <section class="card privacy">
+        <h2>Your privacy</h2>
+        <ul>
+          <li>Everything is analysed <strong>on your device</strong>. No accounts, no tracking, no analytics, and no servers of ours.</li>
+          <li>To read a linked Terms or Privacy page, Red-Flagger downloads it directly from the site you’re on, <strong>without your cookies</strong>.</li>
+          <li>Only your settings and a small cache of results are saved, in your browser’s own storage.</li>
+        </ul>
+        <div class="row actions">
+          <span class="muted" id="cache-info"></span>
+          <button type="button" class="btn secondary" id="clear-cache">Clear saved results</button>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <span>Version <span id="version"></span></span>
+        <span>Automated summaries, not legal advice.</span>
+      </footer>
+    </div>
+
+    <script src="../shared/settings.js"></script>
+    <script src="../content/rules.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>
