@@ -7,7 +7,12 @@
   "scripts": {
     "test": "node --test tests/",
     "build": "node scripts/build.mjs",
-    "demo": "node scripts/serve-demo.mjs"
+    "e2e": "node scripts/e2e.mjs",
+    "e2e:firefox": "node scripts/build.mjs && node scripts/e2e-firefox.mjs",
+    "screenshots": "node scripts/e2e.mjs --screenshots",
+    "icons": "node scripts/make-icons.mjs",
+    "demo": "node scripts/serve-demo.mjs",
+    "lint:firefox": "node scripts/build.mjs && npx web-ext lint --source-dir dist/firefox"
   },
   "engines": {
     "node": ">=18"

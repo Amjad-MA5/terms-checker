@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Checkout · Gadget Depot (demo)</title>
+    <link rel="stylesheet" href="demo.css" />
+  </head>
+  <body>
+    <nav class="nav"><span class="logo">◆ Gadget Depot</span><span class="demo-tag">Fictional demo site</span></nav>
+    <main class="split">
+      <form class="panel" onsubmit="return false">
+        <h2>Payment</h2>
+        <label>Card number<input autocomplete="cc-number" inputmode="numeric" placeholder="1234 1234 1234 1234" /></label>
+        <div class="row2">
+          <label>Expiry<input autocomplete="cc-exp" placeholder="MM / YY" /></label>
+          <label>CVC<input autocomplete="cc-csc" placeholder="123" /></label>
+        </div>
+        <label class="check"><input type="checkbox" checked /> Add 2-year Accident Protection Plan (+$49.00)</label>
+        <label class="check"><input type="checkbox" checked /> Same as shipping address</label>
+        <button type="submit" class="primary">Place order</button>
+        <p class="fine">
+          By placing your order you agree to our <a href="sale-terms.html">Conditions of Sale</a>. A $6.95 service fee and a
+          15% restocking fee on returns apply. Protection plans renew automatically each year.
+        </p>
+      </form>
+      <section class="summary">
+        <h2>Order summary</h2>
+        <p>Wireless headphones <b>$129.00</b></p>
+        <p>Shipping <b>$0.00</b></p>
+        <p>Service fee <b>$6.95</b></p>
+        <p class="total">Total <b>$135.95</b></p>
+      </section>
+    </main>
+  </body>
+</html>

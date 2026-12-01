@@ -142,12 +142,15 @@
       case 'scanning':
         return setStatus(null, h('h2', null, 'Reading the fine print…'), h('p', { class: 'muted' }, 'This usually takes a second or two.'));
       case 'done': {
-        const flags = st.counts.high + st.counts.medium;
-        const title = flags
-          ? `${plural(flags, 'red flag', 'red flags')} found`
-          : st.counts.low
-            ? 'Looks fairly standard'
-            : 'No red flags found';
+        const { high, medium, low } = st.counts;
+        const flags = high + medium;
+        const title = high
+          ? `${plural(high, 'red flag', 'red flags')} found${medium ? `, plus ${medium} to check` : ''}`
+          : medium
+            ? `${plural(medium, 'thing', 'things')} to check`
+            : low
+              ? 'Looks fairly standard'
+              : 'No red flags found';
         return setStatus(
           flags ? st.level : st.counts.low ? null : 'none',
           h('h2', null, title),

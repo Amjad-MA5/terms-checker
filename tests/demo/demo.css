@@ -1,0 +1,128 @@
+body {
+  margin: 0;
+  font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #1d2433;
+  background: linear-gradient(160deg, #f3f0ff 0%, #eef6ff 60%, #ffffff 100%);
+  min-height: 100vh;
+}
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 40px;
+}
+.logo {
+  font-weight: 800;
+  font-size: 22px;
+  color: #4b2bd6;
+}
+.demo-tag {
+  font-size: 12px;
+  color: #6b7280;
+  border: 1px dashed #c4c8d0;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.split {
+  display: flex;
+  gap: 48px;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 110px 40px 60px;
+  flex-wrap: wrap;
+}
+.pitch {
+  max-width: 440px;
+}
+.pitch h1 {
+  font-size: 42px;
+  line-height: 1.1;
+  margin: 0 0 16px;
+}
+.pitch p {
+  font-size: 18px;
+  color: #4b5563;
+}
+.ticks {
+  padding-left: 20px;
+  color: #374151;
+}
+.panel {
+  width: 380px;
+  background: #fff;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 20px 50px -20px rgba(40, 30, 120, 0.35);
+}
+.panel h2 {
+  margin: 0 0 16px;
+}
+.panel label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.panel input:not([type='checkbox']) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 4px;
+  padding: 11px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  font: inherit;
+}
+.panel .check {
+  font-weight: 400;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.row2 {
+  display: flex;
+  gap: 12px;
+}
+.row2 label {
+  flex: 1;
+}
+.primary {
+  width: 100%;
+  padding: 13px;
+  border: 0;
+  border-radius: 10px;
+  background: #4b2bd6;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  margin-top: 4px;
+  cursor: pointer;
+}
+.fine {
+  font-size: 11.5px;
+  color: #6b7280;
+  line-height: 1.45;
+  margin: 14px 0 0;
+}
+.summary {
+  width: 300px;
+  background: #fff;
+  border-radius: 18px;
+  padding: 24px 28px;
+  box-shadow: 0 20px 50px -20px rgba(40, 30, 120, 0.25);
+}
+.summary p {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0;
+}
+.summary .total {
+  border-top: 1px solid #e5e7eb;
+  padding-top: 10px;
+  font-weight: 700;
+}
+.doc {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px 40px 80px;
+}

@@ -8,6 +8,7 @@
   const TCRF = root.TCRF || (root.TCRF = {});
 
   const SEV_LABEL = { high: 'Watch out', medium: 'Heads up', low: 'Good to know' };
+  const MAX_CHIPS = 6;
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   let host = null;
@@ -205,10 +206,16 @@
 
   function headline(report, opts) {
     const { high, medium, low } = report.counts;
-    const flags = high + medium;
     const when = opts.kind === 'checkout' ? 'before you pay' : opts.kind === 'signup' ? 'before you sign up' : 'in this fine print';
-    if (high) return { title: `Watch out: ${plural(flags, 'red flag', 'red flags')} ${when}`, sub: 'Here’s what you’d be agreeing to, in plain English.' };
-    if (medium) return { title: `Heads up: ${plural(flags, 'thing', 'things')} to check ${when}`, sub: 'Nothing alarming, but worth a quick look.' };
+    if (high) {
+      return {
+        title: `Watch out: ${plural(high, 'red flag', 'red flags')} ${when}`,
+        sub: medium
+          ? `Plus ${plural(medium, 'more thing', 'more things')} worth checking. Here’s what it all means, in plain English.`
+          : 'Here’s what you’d be agreeing to, in plain English.'
+      };
+    }
+    if (medium) return { title: `Heads up: ${plural(medium, 'thing', 'things')} to check ${when}`, sub: 'Nothing alarming, but worth a quick look before you agree.' };
     if (low) return { title: 'Looks fairly standard', sub: `${plural(low, 'common clause', 'common clauses')} worth knowing about.` };
     return { title: 'No red flags found', sub: 'We didn’t spot any of the usual traps. It’s still worth skimming the key terms.' };
   }
@@ -232,10 +239,12 @@
       ];
     }
     if (src.url) {
-      return [
-        h('span', null, 'In the'),
-        h('a', { href: fragmentUrl(src.url, ev), target: '_blank', rel: 'noopener noreferrer' }, src.label || 'linked document', ' ', icons.external())
-      ];
+      return h(
+        'span',
+        null,
+        'From the ',
+        h('a', { href: fragmentUrl(src.url, ev), target: '_blank', rel: 'noopener noreferrer', title: 'Opens the document at this sentence' }, src.label || 'linked document', ' ', icons.external())
+      );
     }
     return [h('span', null, 'In the fine print')];
   }
@@ -308,14 +317,20 @@
       }
     };
 
+    // Keep the banner glanceable: the most serious items as chips, the rest behind "+N more".
+    const shown = flagItems.slice(0, MAX_CHIPS);
+    const hidden = flagItems.slice(MAX_CHIPS);
+    const moreChip = hidden.length
+      ? h('button', { class: 'chip low', type: 'button', onclick: openTo(hidden[0].rule.id) }, `+${hidden.length} more`)
+      : lowItems.length
+        ? h('button', { class: 'chip low', type: 'button', onclick: openTo(lowItems[0].rule.id) }, `+${lowItems.length} minor`)
+        : null;
     const chips = h(
       'div',
-      { class: 'chips', role: 'list' },
-      flagItems.map((f) => chipFor(f, openTo(f.rule.id))),
-      lowItems.length
-        ? h('button', { class: 'chip low', type: 'button', onclick: openTo(lowItems[0].rule.id) }, `+${lowItems.length} minor`)
-        : null,
-      report.goods.slice(0, 3).map((g) => chipFor(g, openTo(g.rule.id)))
+      { class: 'chips' },
+      shown.map((f) => chipFor(f, openTo(f.rule.id))),
+      moreChip,
+      report.goods.slice(0, 2).map((g) => chipFor(g, openTo(g.rule.id)))
     );
 
     const pending = opts.pending && opts.pending.length
@@ -386,8 +401,14 @@
 
   function renderPill() {
     const { report } = current;
-    const flags = report.counts.high + report.counts.medium;
-    const label = flags ? plural(flags, 'red flag', 'red flags') : report.counts.low ? 'Fine print notes' : 'No red flags';
+    const { high, medium, low } = report.counts;
+    const label = high
+      ? plural(high, 'red flag', 'red flags')
+      : medium
+        ? `${medium} to check`
+        : low
+          ? 'Fine print notes'
+          : 'No red flags';
     return h(
       'button',
       { class: 'pill', type: 'button', 'data-level': report.level, onclick: restore, title: 'Open Red-Flagger', 'aria-label': `${label} in the fine print. Open details.` },
@@ -446,6 +467,8 @@
     if (firstShow) {
       minimized = !!(opts && opts.minimized);
       expanded = !!(opts && opts.expanded);
+    } else if (opts && opts.restore) {
+      minimized = false; // asked for from the toolbar: bring it back fully
     }
     draw();
   }
@@ -610,7 +633,8 @@ a svg { vertical-align: -1px; }
 }
 .pill:hover { filter: brightness(1.06); }
 
-@keyframes tcrf-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+/* Slide only, never fade: the banner must be visible even if animations don't run. */
+@keyframes tcrf-in { from { transform: translateY(-8px) scale(.985); } to { transform: none; } }
 @keyframes tcrf-spin { to { transform: rotate(360deg); } }
 @keyframes tcrf-pulse { 0% { box-shadow: 0 0 0 0 var(--sev); } 100% { box-shadow: 0 0 0 8px transparent; } }
 @media (prefers-reduced-motion: reduce) { .card, .pill, .finding.pulse, .spinner { animation: none; } .chip { transition: none; } }

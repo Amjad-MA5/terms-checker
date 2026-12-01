@@ -29,7 +29,7 @@
     new RegExp(String.raw`(?:\bnot|\bnever|n't|\bno longer)\s+(?:[\w-]+\s+){0,${words}}?(?:${verbs})\b`, 'i');
 
   // Bump whenever rules change, so cached results for linked documents are refreshed.
-  TCRF.RULES_VERSION = 3;
+  TCRF.RULES_VERSION = 1;
 
   TCRF.SEVERITY_RANK = { high: 3, medium: 2, low: 1 };
 
@@ -134,7 +134,8 @@
       patterns: [
         /\bnon[- ]?refundable\b/i,
         /\bno refunds?\b/i,
-        /\ball (?:sales|purchases|payments|fees|charges|transactions)\s+(?:are\s+)?final\b/i,
+        /\ball (?:sales|purchases|payments|fees|charges|transactions)\b.{0,40}?\b(?:are|is|shall be|will be|are considered)\s+final\b/i,
+        /\b(?:final sale|sales? (?:are|is) final)\b/i,
         /\b(?:not|no)\s+(?:be\s+)?(?:entitled|eligible)\s+(?:to|for)\s+(?:a\s+|any\s+)?(?:\w+\s+)?refund/i,
         /\b(?:(?:do|does|will|shall|can|may)\s*(?:not|n't)|cannot)\s+(?:\w+\s+){0,2}?(?:issue|provide|give|offer|grant|make)\s+(?:\w+\s+){0,2}?refunds?\b/i,
         /\brefunds?\s+(?:will|shall|are|is)\s*(?:not|n't)\s+(?:be\s+)?(?:issued|provided|given|available|granted|offered|possible)/i,
@@ -412,7 +413,7 @@
       tip: 'Look in your account or privacy settings for an option to opt out of AI or model training.',
       hint: /train/i,
       patterns: [
-        /^(?=.*?\b(?:your|user|users'|customer|personal|member)\s+(?:content|data|inputs?|information|conversations?|chats?|prompts?|files|messages|uploads?|interactions|photos|images|voice|recordings))(?=.*?\b(?:AI|artificial intelligence|machine[- ]learning|models?|LLMs?|algorithms?|generative)\b).*?\b(train(?:s|ed|ing)?|fine-?tun\w*)\b/di
+        /^(?=.*?\b(?:your|user|users'|customer|personal|member)\s+(?:[\w-]+\s+){0,2}?(?:content|data|inputs?|information|conversations?|chats?|prompts?|files|messages|uploads?|interactions|photos|images|voice|recordings|activity|history|reviews|posts|usage))(?=.*?\b(?:AI|artificial intelligence|machine[- ]learning|models?|LLMs?|algorithms?|generative)\b).*?\b(train(?:s|ed|ing)?|fine-?tun\w*)\b/di
       ],
       negations: [negated('use|used|train|trained|training|share|shared', 6)]
     },

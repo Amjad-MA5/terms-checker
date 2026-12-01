@@ -195,8 +195,8 @@
     let hits = null;
     if (res && res.ok) {
       const text = TCRF.htmlToText(res.html, res.contentType);
-      // Under ~400 characters usually means the page is built by JavaScript and we can't read it.
-      if (text.replace(/\s+/g, ' ').length >= 400) {
+      // Almost no text usually means the page is built by JavaScript and we can't read it.
+      if (text.replace(/\s+/g, ' ').trim().length >= 200) {
         hits = TCRF.analyzeText(text, source);
         ok = true;
       }
@@ -238,6 +238,7 @@
       kind: state.kind,
       position: settings.position,
       minimized: !!extra.minimized,
+      restore: !!extra.restore,
       pending: extra.pending || null,
       sources: report.sources,
       host: TCRF.siteKey(location.hostname),
@@ -249,8 +250,9 @@
   }
 
   function sendBadge(report) {
+    // Badge matches the banner headline: serious red flags, or else "things to check".
     const msg = report
-      ? { type: 'tcrf:badge', count: report.counts.high + report.counts.medium, level: report.level }
+      ? { type: 'tcrf:badge', count: report.counts.high || report.counts.medium, level: report.level }
       : { type: 'tcrf:badge', count: 0, level: 'clear' };
     safe(() => api.runtime.sendMessage(msg).catch(() => {}));
   }
@@ -284,7 +286,7 @@
       scan('manual', d.isTarget ? d.kind : 'page');
       sendResponse({ ok: true });
     } else if (msg.type === 'tcrf:show') {
-      if (state.report) render(state.report, {});
+      if (state.report) render(state.report, { restore: true });
       sendResponse({ ok: !!state.report });
     }
   });

@@ -34,6 +34,7 @@ const SHOULD_FLAG = [
   ['Auto-renew may be turned off at least 24 hours before the end of the current period.', 'cancel-deadline'],
   // refunds
   ['All sales are final.', 'no-refunds'],
+  ['All sales of clearance items are final.', 'no-refunds'],
   ['Subscription fees are non-refundable.', 'no-refunds'],
   ['We do not provide refunds or credits for partial months.', 'no-refunds'],
   ['You will not be entitled to a refund.', 'no-refunds'],
@@ -70,6 +71,7 @@ const SHOULD_FLAG = [
   ['Do Not Sell or Share My Personal Information', 'shares-data'],
   ['We may use your content to train our AI models.', 'ai-training'],
   ['Customer data may be used for training machine learning models.', 'ai-training'],
+  ['We may use your viewing activity and reviews to train our machine learning models.', 'ai-training'],
   ['We collect your precise location when the app is in use.', 'sensitive-data'],
   ['We may collect biometric identifiers such as face geometry.', 'sensitive-data'],
   ['We use session replay tools to record mouse movements.', 'sensitive-data'],
@@ -101,10 +103,12 @@ const SHOULD_NOT_FLAG = [
   ['We offer a full refund within 30 days.', 'no-refunds'],
   ['This agreement is not subject to binding arbitration.', 'arbitration'],
   ['We do not use your content to train our AI models.', 'ai-training'],
+  ['Our team trains staff to protect your data using industry models.', 'no-ai-training'],
   ['We do not collect biometric data.', 'sensitive-data'],
   ['We do not share your information with advertisers.', 'shares-data'],
   ['You may terminate your account at any time.', 'account-termination'],
   ['No hidden fees.', 'extra-fees'],
+  ['All payments for the final month are due on the 1st.', 'no-refunds'],
   ['We will never send you marketing texts without permission.', 'marketing-consent'],
   ['Welcome back! Sign in to continue.', 'auto-renewal']
 ];

@@ -78,6 +78,8 @@
       let start = m.index;
       let end = m.index + m[0].length;
       if (m.indices && m.indices[1]) [start, end] = m.indices[1];
+      // Patterns often stop on a word stem ("charg"); highlight whole words.
+      while (end < sentence.length && /[A-Za-z0-9]/.test(sentence[end])) end++;
       return { start, end };
     }
     return null;
@@ -171,6 +173,12 @@
     body
       .querySelectorAll('script,style,noscript,template,svg,canvas,iframe,object,embed,nav,[role="navigation"],button,select,input,textarea')
       .forEach((n) => n.remove());
+    // Collapse source-code whitespace the way a browser would, so line breaks inside a
+    // paragraph's HTML don't split sentences. Real breaks are added back below.
+    const walker = doc.createTreeWalker(body, 4 /* NodeFilter.SHOW_TEXT */);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (!n.parentElement || !n.parentElement.closest('pre')) n.nodeValue = n.nodeValue.replace(/\s+/g, ' ');
+    }
     body.querySelectorAll('br').forEach((n) => n.replaceWith('\n'));
     body.querySelectorAll(BLOCK_SELECTOR).forEach((el) => {
       el.prepend('\n');
