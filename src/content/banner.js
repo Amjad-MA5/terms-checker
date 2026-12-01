@@ -182,7 +182,8 @@
 
   // ───────────────────────── rendering ─────────────────────────
 
-  function ensureHost(position) {
+  /** `mount` (optional) renders inside a container instead of over the page, e.g. the welcome-page demo. */
+  function ensureHost(position, mount) {
     if (!host) {
       host = document.createElement('tcrf-red-flagger');
       shadow = host.attachShadow({ mode: 'closed' });
@@ -190,7 +191,7 @@
     const s = host.style;
     const set = (p, v) => s.setProperty(p, v, 'important');
     set('all', 'initial');
-    set('position', 'fixed');
+    set('position', mount ? 'absolute' : 'fixed');
     set('left', '0');
     set('right', '0');
     set(position === 'bottom' ? 'bottom' : 'top', '12px');
@@ -201,7 +202,8 @@
     set('padding', minimized ? '0 12px' : '0 8px');
     set('pointer-events', 'none');
     set('margin', '0');
-    if (!host.isConnected) (document.documentElement || document.body).append(host);
+    const parent = mount || document.documentElement || document.body;
+    if (host.parentNode !== parent) parent.append(host);
   }
 
   function headline(report, opts) {
@@ -419,7 +421,7 @@
 
   function draw() {
     if (!current) return;
-    ensureHost(current.opts.position);
+    ensureHost(current.opts.position, current.opts.mount);
     const style = h('style', null, CSS);
     shadow.replaceChildren(style, minimized ? renderPill() : renderCard());
   }
@@ -519,7 +521,7 @@
 .card {
   pointer-events: auto;
   width: min(760px, 100%);
-  max-height: calc(100vh - 24px);
+  max-height: var(--tcrf-card-max, calc(100vh - 24px));
   display: flex; flex-direction: column;
   background: var(--bg);
   border: 1px solid var(--line);
@@ -580,7 +582,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   background: var(--soft);
   overflow: auto;
   overscroll-behavior: contain;
-  max-height: min(62vh, 560px);
+  max-height: var(--tcrf-panel-max, min(62vh, 560px));
 }
 .list { display: grid; gap: 8px; padding: 10px 12px; }
 .section { margin: 6px 14px -2px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }

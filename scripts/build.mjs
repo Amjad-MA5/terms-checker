@@ -102,7 +102,22 @@ function zip(dir, outFile) {
 }
 
 // ── build ──
-rmSync(dist, { recursive: true, force: true });
+// Retries help on Windows, where OneDrive/antivirus can briefly lock files in dist/.
+const lockedZips = new Set();
+for (const name of ['chrome', 'firefox']) {
+  rmSync(join(dist, name), { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+  try {
+    rmSync(join(dist, `red-flagger-${name}-${version}-rebuilt.zip`), { force: true, maxRetries: 3, retryDelay: 200 });
+  } catch {
+    /* leftover fallback zip still in use; it gets overwritten below if needed */
+  }
+  try {
+    rmSync(join(dist, `red-flagger-${name}-${version}.zip`), { force: true, maxRetries: 5, retryDelay: 300 });
+  } catch (e) {
+    if (e.code !== 'EPERM' && e.code !== 'EBUSY') throw e;
+    lockedZips.add(name); // e.g. the zip is loaded in a browser or being synced
+  }
+}
 mkdirSync(dist, { recursive: true });
 
 const targets = {
@@ -126,7 +141,12 @@ for (const [name, transform] of Object.entries(targets)) {
   const out = join(dist, name);
   cpSync(src, out, { recursive: true });
   writeFileSync(join(out, 'manifest.json'), JSON.stringify(transform(manifest), null, 2) + '\n');
-  const zipFile = join(dist, `red-flagger-${name}-${version}.zip`);
+  // If the usual zip is locked (open in a browser, or being synced), write a fresh copy next to it.
+  const zipName = lockedZips.has(name) ? `red-flagger-${name}-${version}-rebuilt.zip` : `red-flagger-${name}-${version}.zip`;
+  const zipFile = join(dist, zipName);
   const count = zip(out, zipFile);
-  console.log(`${name.padEnd(8)} dist/${name}/  ->  dist/red-flagger-${name}-${version}.zip  (${count} files, ${(statSync(zipFile).size / 1024).toFixed(1)} KB)`);
+  console.log(`${name.padEnd(8)} dist/${name}/  ->  dist/${zipName}  (${count} files, ${(statSync(zipFile).size / 1024).toFixed(1)} KB)`);
+  if (lockedZips.has(name)) {
+    console.warn(`         note: dist/red-flagger-${name}-${version}.zip is in use by another program (a browser or OneDrive?) and is OUT OF DATE.`);
+  }
 }

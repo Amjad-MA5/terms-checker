@@ -244,15 +244,60 @@ try {
   // 4. Welcome / settings page renders.
   {
     const { sessionId, errors } = await openPage(cdp, `chrome-extension://${id}/options/options.html?welcome=1`);
+    await sleep(2500);
+    const { result } = await cdp.send(
+      'Runtime.evaluate',
+      {
+        expression: `[document.body.dataset.mode, document.querySelectorAll('.rule').length, !!document.querySelector('#demo-stage tcrf-red-flagger')].join(':')`,
+        returnByValue: true
+      },
+      sessionId
+    );
+    const [mode, rules, demo] = String(result.value).split(':');
+    check('welcome: page in welcome mode with every rule listed', mode === 'welcome' && Number(rules) >= 25, result.value);
+    check('welcome: live demo banner renders in the frame', demo === 'true', result.value);
+    const banner = await bannerInfo(cdp, sessionId);
+    check('welcome: demo banner shows real findings', !!banner && /Watch out: 4 red flags/.test(banner.text), banner ? banner.text.slice(0, 160) : '');
+    check('welcome: no script errors', errors.length === 0, errors.join('\n'));
+    await screenshot(cdp, sessionId, '4-welcome.png');
+    if (banner && banner.detailsBtn) {
+      await click(cdp, sessionId, banner.detailsBtn);
+      await sleep(600);
+      if (wantShots) await screenshot(cdp, sessionId, '5-welcome-demo-open.png');
+    }
+    // Full-page capture for design review (not a store asset): dist/review/welcome-full.png
+    if (wantShots) {
+      await cdp.send('Runtime.evaluate', { expression: `document.querySelectorAll('.reveal').forEach(e => e.classList.add('in'))` }, sessionId);
+      await sleep(900);
+      const { cssContentSize } = await cdp.send('Page.getLayoutMetrics', {}, sessionId);
+      const { data } = await cdp.send(
+        'Page.captureScreenshot',
+        { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: 1280, height: Math.ceil(cssContentSize.height), scale: 1 } },
+        sessionId
+      );
+      mkdirSync(join(root, 'dist', 'review'), { recursive: true });
+      writeFileSync(join(root, 'dist', 'review', 'welcome-full.png'), Buffer.from(data, 'base64'));
+      await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] }, sessionId);
+      await sleep(400);
+      const dark = await cdp.send(
+        'Page.captureScreenshot',
+        { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: 1280, height: Math.ceil(cssContentSize.height), scale: 1 } },
+        sessionId
+      );
+      writeFileSync(join(root, 'dist', 'review', 'welcome-full-dark.png'), Buffer.from(dark.data, 'base64'));
+    }
+  }
+  {
+    const { sessionId, errors } = await openPage(cdp, `chrome-extension://${id}/options/options.html`);
     await sleep(1200);
     const { result } = await cdp.send(
       'Runtime.evaluate',
-      { expression: `document.querySelectorAll('.rule').length + ':' + document.getElementById('welcome').hidden`, returnByValue: true },
+      { expression: `document.body.dataset.mode + ':' + getComputedStyle(document.querySelector('.hero')).display`, returnByValue: true },
       sessionId
     );
-    check('options: welcome visible and rules listed', /^\d+:false$/.test(result.value) && parseInt(result.value) > 15, result.value);
-    check('options: no script errors', errors.length === 0, errors.join('\n'));
-    await screenshot(cdp, sessionId, '4-welcome.png');
+    check('settings: opens straight to settings (no hero)', result.value === 'settings:none', result.value);
+    check('settings: no script errors', errors.length === 0, errors.join('\n'));
+    await screenshot(cdp, sessionId, '6-settings.png');
   }
 
   // Store promo tile (440x280), rendered from assets/promo-tile.html.

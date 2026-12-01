@@ -75,7 +75,9 @@ English (the rules match English-language terms).
 | Screenshot 1: banner on a signup page | `store/screenshots/1-signup-banner.png` | 1280×800 |
 | Screenshot 2: plain-English details | `store/screenshots/2-signup-details.png` | 1280×800 |
 | Screenshot 3: checkout page (dark mode) | `store/screenshots/3-checkout-details.png` | 1280×800 |
-| Screenshot 4: welcome & settings | `store/screenshots/4-welcome.png` | 1280×800 |
+| Screenshot 4: welcome page with live demo | `store/screenshots/4-welcome.png` | 1280×800 |
+| Screenshot 5: settings | `store/screenshots/6-settings.png` | 1280×800 |
+| (spare) welcome demo, details open | `store/screenshots/5-welcome-demo-open.png` | 1280×800 |
 | Small promo tile | `store/screenshots/promo-tile-440x280.png` | 440×280 |
 
 The screenshots use fictional demo sites from `tests/demo/`. Regenerate them with `npm run screenshots`.

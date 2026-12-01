@@ -3,120 +3,293 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Red-Flagger settings</title>
+    <title>Red-Flagger</title>
     <link rel="icon" href="../icons/icon-32.png" />
     <link rel="stylesheet" href="options.css" />
   </head>
-  <body>
-    <div class="page">
-      <header class="brand">
-        <img src="../icons/icon-128.png" alt="" width="56" height="56" />
-        <div>
-          <h1>Terms &amp; Conditions Red-Flagger</h1>
-          <p>Reads the fine print on signup and checkout pages so you don’t have to.</p>
-        </div>
-      </header>
+  <body data-mode="settings">
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#top" aria-label="Red-Flagger, back to top">
+          <img src="../icons/icon-48.png" width="26" height="26" alt="" />
+          <span>Red-Flagger</span>
+        </a>
+        <nav class="nav" aria-label="Sections">
+          <a href="#how" data-welcome>How it works</a>
+          <a href="#flags">What it flags</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#settings">Settings</a>
+        </nav>
+      </div>
+    </header>
 
-      <section id="permission" class="callout warn" hidden>
-        <div>
-          <h2>One more step</h2>
-          <p>Your browser hasn’t given Red-Flagger access to websites yet, so it can’t read any fine print.</p>
+    <main id="top">
+      <!-- Shown only if the browser hasn't granted website access yet (Firefox can do this). -->
+      <section id="permission" class="callout container" hidden>
+        <span class="callout-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 4l9 16H3L12 4z" /><path d="M12 10v4" /><path d="M12 17h.01" /></svg>
+        </span>
+        <div class="callout-text">
+          <strong>One more step</strong>
+          <p>Your browser hasn’t let Red-Flagger read websites yet, so it can’t check any fine print.</p>
         </div>
-        <button type="button" class="btn" id="grant">Allow access</button>
+        <button type="button" class="btn btn-primary" id="grant">Allow access</button>
       </section>
 
-      <section id="welcome" class="welcome" hidden>
-        <h2>You’re all set 🎉</h2>
-        <p>There’s nothing else to do. Next time you’re about to sign up for something or pay, Red-Flagger reads the small print and shows a single banner like this:</p>
-        <div class="demo" aria-hidden="true">
-          <div class="demo-bar">
-            <span class="demo-shield">!</span>
-            <div>
-              <strong>Watch out: 3 red flags before you sign up</strong>
-              <small>Here’s what you’d be agreeing to, in plain English.</small>
+      <!-- ───────── Settings-mode heading ───────── -->
+      <section class="page-head container" data-settings-only>
+        <h1>Settings</h1>
+        <p>Red-Flagger checks signup and checkout pages for risky fine print. Everything runs on your device.</p>
+      </section>
+
+      <!-- ───────── Hero (welcome mode) ───────── -->
+      <section class="hero" data-welcome aria-labelledby="hero-title">
+        <div class="hero-copy container">
+          <p class="eyebrow reveal" style="--i: 0"><span class="live-dot" aria-hidden="true"></span>Installed. You’re all set.</p>
+          <h1 id="hero-title" class="reveal" style="--i: 1">The fine print,<br /><span class="soft">in plain English.</span></h1>
+          <p class="lede reveal" style="--i: 2">
+            Whenever you sign up or pay, Red-Flagger reads the terms for you and flags auto-renewals, forced arbitration,
+            data selling and other traps in a single, simple banner.
+          </p>
+          <ul class="assurances reveal" style="--i: 3">
+            <li><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Runs on your device</li>
+            <li><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>No account</li>
+            <li><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Free &amp; open source</li>
+          </ul>
+        </div>
+
+        <figure class="showcase container reveal" style="--i: 4">
+          <div class="frame">
+            <div class="frame-bar">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="url">
+                <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                streamly.example/signup
+              </span>
+              <button type="button" class="replay" id="replay" aria-label="Replay the demo">
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></svg>
+                Replay
+              </button>
+            </div>
+            <div class="frame-body" id="demo-stage">
+              <div class="mock" id="demo-page">
+                <div class="mock-nav"><span class="mock-logo"><i aria-hidden="true"></i>Streamly</span></div>
+                <div class="mock-copy">
+                  <h3>Unlimited films &amp; series.<br />7 days free.</h3>
+                  <p>Watch anywhere. Download on the go. No ads on Premium.</p>
+                </div>
+                <div class="mock-card">
+                  <p class="mock-title">Create your account</p>
+                  <div class="mock-field"><span>Email</span><div class="mock-input">you@example.com</div></div>
+                  <div class="mock-field"><span>Password</span><div class="mock-input">••••••••••</div></div>
+                  <label class="mock-check"><input type="checkbox" checked /> Send me offers from Streamly and its partners</label>
+                  <div class="mock-btn">Start free trial</div>
+                  <p class="mock-fine" id="demo-fine">
+                    By clicking “Start free trial” you agree to our Terms of Use. After your 7-day free trial, you will be
+                    charged $14.99/month. Your membership renews automatically until you cancel. Any dispute will be
+                    resolved by binding arbitration. We may sell your personal information to our partners. You can cancel
+                    anytime from your account.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="demo-chips">
-            <span class="chip high">🔁 Auto-renews</span>
-            <span class="chip high">⚖️ No court (arbitration)</span>
-            <span class="chip high">💸 May sell your data</span>
-            <span class="chip good">✅ Cancel anytime</span>
-          </div>
+          <figcaption>This is the real banner, running on a sample page. Click a chip or <strong>See details</strong>.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ───────── How it works ───────── -->
+      <section id="how" class="section container" data-welcome aria-labelledby="how-title">
+        <div class="section-head reveal">
+          <p class="kicker">How it works</p>
+          <h2 id="how-title">Three steps. Zero effort.</h2>
         </div>
         <ol class="steps">
-          <li><strong>Glance</strong> at the coloured chips: red means watch out, amber means heads up.</li>
-          <li><strong>Click</strong> any chip to see what it means, what you can do, and the exact sentence it came from.</li>
-          <li><strong>Click the toolbar icon</strong> to scan any page by hand, including a Terms page you’re reading.</li>
+          <li class="step reveal" style="--i: 0">
+            <div class="step-art art-url" aria-hidden="true">
+              <span class="art-bar"><span class="art-lock"></span>shop.example<b>/checkout</b></span>
+              <span class="art-ping"></span>
+            </div>
+            <span class="step-num">1</span>
+            <h3>It notices</h3>
+            <p>Red-Flagger recognises signup and checkout pages on any site. Everywhere else, it stays out of your way.</p>
+          </li>
+          <li class="step reveal" style="--i: 1">
+            <div class="step-art art-doc" aria-hidden="true">
+              <span></span><span></span><span class="hit"></span><span></span><span class="short"></span>
+            </div>
+            <span class="step-num">2</span>
+            <h3>It reads</h3>
+            <p>It reads the page and the Terms, Privacy and Billing pages it links to, right on your device.</p>
+          </li>
+          <li class="step reveal" style="--i: 2">
+            <div class="step-art art-chips" aria-hidden="true">
+              <span class="c high">🔁 Auto-renews</span>
+              <span class="c high">⚖️ No court</span>
+              <span class="c medium">🚫 No refunds</span>
+            </div>
+            <span class="step-num">3</span>
+            <h3>It tells you</h3>
+            <p>One banner. Red means watch out, amber means heads up. Click any chip for what it means and what to do.</p>
+          </li>
         </ol>
       </section>
 
-      <section class="card">
-        <h2>Settings</h2>
-        <label class="row">
-          <span>
-            <strong>Check signup &amp; checkout pages automatically</strong>
-            <small>When off, nothing runs until you click “Scan this page” in the toolbar.</small>
-          </span>
-          <input type="checkbox" id="enabled" role="switch" />
-        </label>
-        <label class="row">
-          <span>
-            <strong>Also read linked Terms &amp; Privacy pages</strong>
-            <small>Most traps hide in the documents a form links to. They’re downloaded straight from the website, without your cookies.</small>
-          </span>
-          <input type="checkbox" id="followLinks" role="switch" />
-        </label>
-        <label class="row">
-          <span>
-            <strong>Include common clauses</strong>
-            <small>Show “good to know” boilerplate, such as liability limits, in the details.</small>
-          </span>
-          <input type="checkbox" id="showLow" role="switch" />
-        </label>
-        <div class="row">
-          <span>
-            <strong>Banner position</strong>
-            <small>Where the banner appears on the page.</small>
-          </span>
-          <div class="segmented" role="radiogroup" aria-label="Banner position">
-            <label><input type="radio" name="position" value="top" /> Top</label>
-            <label><input type="radio" name="position" value="bottom" /> Bottom</label>
+      <!-- ───────── What it flags ───────── -->
+      <section id="flags" class="section container" aria-labelledby="flags-title">
+        <div class="section-head reveal">
+          <p class="kicker">What it flags</p>
+          <h2 id="flags-title">The traps it watches for, explained like a friend would.</h2>
+          <p>Every finding comes with what it means, what you can do, and the exact sentence it came from.</p>
+        </div>
+        <div class="tabs reveal" id="flag-tabs" role="tablist" aria-label="Kinds of fine print">
+          <span class="seg-indicator" aria-hidden="true"></span>
+        </div>
+        <div id="flag-panels" class="reveal" style="--i: 1"></div>
+      </section>
+
+      <!-- ───────── Privacy ───────── -->
+      <section id="privacy" class="section container" aria-labelledby="privacy-title">
+        <div class="section-head reveal">
+          <p class="kicker">Privacy</p>
+          <h2 id="privacy-title">Private by design.</h2>
+          <p>Red-Flagger doesn’t need your data, so it never takes any.</p>
+        </div>
+        <div class="trio">
+          <article class="tile reveal" style="--i: 0">
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="5" width="16" height="11" rx="2" /><path d="M2 19h20" /></svg>
+            </span>
+            <h3>Stays on your device</h3>
+            <p>All reading and matching happens in your browser. There are no Red-Flagger servers to send anything to.</p>
+          </article>
+          <article class="tile reveal" style="--i: 1">
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3l7 3v5c0 4.4-3 8.3-7 9.5-4-1.2-7-5.1-7-9.5V6l7-3z" /><path d="M9 12l2 2 4-4" /></svg>
+            </span>
+            <h3>No cookies sent</h3>
+            <p>Linked Terms and Privacy pages are fetched straight from the site, without your cookies or login.</p>
+          </article>
+          <article class="tile reveal" style="--i: 2">
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="8" r="4" /><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" /><path d="M3 3l18 18" /></svg>
+            </span>
+            <h3>Nothing to sign up for</h3>
+            <p>No account, no analytics, no tracking, no ads. Uninstalling removes everything it saved.</p>
+          </article>
+        </div>
+        <div class="cache-row reveal">
+          <p id="cache-info">Nothing saved right now.</p>
+          <button type="button" class="btn btn-ghost" id="clear-cache">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+            Clear saved results
+          </button>
+        </div>
+      </section>
+
+      <!-- ───────── Settings ───────── -->
+      <section id="settings" class="section container" aria-labelledby="settings-title">
+        <div class="section-head reveal">
+          <p class="kicker">Settings</p>
+          <h2 id="settings-title">Make it yours.</h2>
+        </div>
+
+        <div class="settings-layout">
+        <div class="settings-main">
+        <div class="card reveal">
+          <div class="card-head">
+            <h3>General</h3>
+            <span class="saved" id="saved" aria-live="polite">
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              Saved
+            </span>
+          </div>
+          <label class="setting">
+            <span class="setting-text">
+              <strong>Check pages automatically</strong>
+              <span>Scan signup and checkout pages as they load. When off, nothing runs until you click “Scan this page”.</span>
+            </span>
+            <input type="checkbox" class="switch" id="enabled" role="switch" />
+          </label>
+          <label class="setting">
+            <span class="setting-text">
+              <strong>Read linked Terms &amp; Privacy pages</strong>
+              <span>Most traps hide in the documents a form links to. They’re fetched from the site without your cookies.</span>
+            </span>
+            <input type="checkbox" class="switch" id="followLinks" role="switch" />
+          </label>
+          <label class="setting">
+            <span class="setting-text">
+              <strong>Include common clauses</strong>
+              <span>Also list “good to know” boilerplate, such as liability limits, in the details.</span>
+            </span>
+            <input type="checkbox" class="switch" id="showLow" role="switch" />
+          </label>
+          <div class="setting">
+            <span class="setting-text">
+              <strong id="position-label">Banner position</strong>
+              <span>Where the banner appears on the page.</span>
+            </span>
+            <div class="segmented" id="position" role="radiogroup" aria-labelledby="position-label">
+              <span class="seg-indicator" aria-hidden="true"></span>
+              <label><input type="radio" name="position" value="top" />Top</label>
+              <label><input type="radio" name="position" value="bottom" />Bottom</label>
+            </div>
           </div>
         </div>
-      </section>
 
-      <section class="card">
-        <h2>Paused sites</h2>
-        <p class="muted" id="paused-empty">None. Use “Don’t check this site” in the banner, or the toolbar menu, to pause a site.</p>
-        <ul id="paused-list" class="paused"></ul>
-      </section>
+        <div class="card reveal">
+          <div class="card-head">
+            <h3>Paused sites</h3>
+            <span class="count" id="paused-count"></span>
+          </div>
+          <div class="empty" id="paused-empty">
+            <span class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9" /><path d="M10 9v6M14 9v6" /></svg>
+            </span>
+            <p>No paused sites. Use <strong>Don’t check this site</strong> in the banner, or the toolbar menu, to pause one.</p>
+          </div>
+          <ul class="sites" id="paused-list"></ul>
+        </div>
+        </div>
 
-      <section class="card">
-        <h2>What gets flagged</h2>
-        <div id="rule-list" class="rules"></div>
-      </section>
-
-      <section class="card privacy">
-        <h2>Your privacy</h2>
-        <ul>
-          <li>Everything is analysed <strong>on your device</strong>. No accounts, no tracking, no analytics, and no servers of ours.</li>
-          <li>To read a linked Terms or Privacy page, Red-Flagger downloads it directly from the site you’re on, <strong>without your cookies</strong>.</li>
-          <li>Only your settings and a small cache of results are saved, in your browser’s own storage.</li>
-        </ul>
-        <div class="row actions">
-          <span class="muted" id="cache-info"></span>
-          <button type="button" class="btn secondary" id="clear-cache">Clear saved results</button>
+        <aside class="aside reveal" style="--i: 1" aria-label="About Red-Flagger">
+          <div class="aside-brand">
+            <img src="../icons/icon-128.png" width="40" height="40" alt="" />
+            <div>
+              <strong>Red-Flagger</strong>
+              <span id="aside-version"></span>
+            </div>
+          </div>
+          <ul class="aside-links">
+            <li>
+              <a href="#flags"><span>What it flags</span><span class="aside-meta" id="aside-rules"></span></a>
+            </li>
+            <li>
+              <a href="#privacy"><span>How your privacy is protected</span><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+            </li>
+            <li data-settings-only>
+              <a href="?welcome=1"><span>Take the welcome tour</span><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+            </li>
+          </ul>
+          <p class="aside-note">Runs entirely on your device. Automated summaries, not legal advice.</p>
+        </aside>
         </div>
       </section>
+    </main>
 
-      <footer class="foot">
-        <span>Version <span id="version"></span></span>
-        <span>Automated summaries, not legal advice.</span>
-      </footer>
-    </div>
+    <footer class="footer container">
+      <span>Red-Flagger <span id="version"></span></span>
+      <span>Automated summaries, not legal advice.</span>
+    </footer>
+
+    <div class="toaster" id="toaster" aria-live="polite"></div>
 
     <script src="../shared/settings.js"></script>
     <script src="../content/rules.js"></script>
+    <script src="../content/analyzer.js"></script>
+    <script src="../content/page-detect.js"></script>
+    <script src="../content/banner.js"></script>
     <script src="options.js"></script>
   </body>
 </html>
