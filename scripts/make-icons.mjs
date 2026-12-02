@@ -1,4 +1,5 @@
-// Renders assets/icon.svg to src/icons/icon-{16,32,48,128}.png using a headless browser.
+// Renders assets/icon.svg to src/icons/icon-{16,32,48,128}.png using a headless browser
+// (16/32/48 cropped to the tile, 128 with the store's transparent padding).
 // Usage: node scripts/make-icons.mjs
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -10,14 +11,23 @@ import { findBrowser } from './find-browser.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const svg = readFileSync(join(root, 'assets', 'icon.svg'), 'utf8');
 const sizes = [16, 32, 48, 128];
+// The 128 px icon keeps the 16 px transparent margin the Chrome Web Store asks for. The small
+// toolbar/extensions-page icons are cropped to the tile so they stay legible at 16 px.
+const cropped = svg.replace('viewBox="0 0 128 128"', 'viewBox="15 15 98 98"');
+const svgFor = (size) => (size >= 128 ? svg : cropped);
 
 const html = `<!doctype html><meta charset="utf-8"><body><pre id="out"></pre><script>
-const svg = ${JSON.stringify(svg)};
-const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-const img = new Image();
-img.onload = () => {
+const sources = ${JSON.stringify(Object.fromEntries(sizes.map((s) => [s, svgFor(s)])))};
+const load = (svg) => new Promise((resolve, reject) => {
+  const img = new Image();
+  img.onload = () => resolve(img);
+  img.onerror = reject;
+  img.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+});
+(async () => {
   const out = {};
   for (const size of ${JSON.stringify(sizes)}) {
+    const img = await load(sources[size]);
     const c = document.createElement('canvas');
     c.width = c.height = size;
     const ctx = c.getContext('2d');
@@ -26,8 +36,7 @@ img.onload = () => {
     out[size] = c.toDataURL('image/png');
   }
   document.getElementById('out').textContent = 'ICONS:' + JSON.stringify(out) + ':END';
-};
-img.src = url;
+})();
 </script>`;
 
 const dir = mkdtempSync(join(tmpdir(), 'tcrf-icons-'));

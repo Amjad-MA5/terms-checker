@@ -1,16 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Chrome Web Store layout: 96x96 artwork with 16px of transparent padding on each side.
+       scripts/make-icons.mjs crops to the tile for the 16/32/48 px toolbar icons. -->
   <defs>
-    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2E3D60"/>
-      <stop offset="1" stop-color="#141C33"/>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A2A30"/>
+      <stop offset="1" stop-color="#111114"/>
     </linearGradient>
     <linearGradient id="flag" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FF5A4E"/>
-      <stop offset="1" stop-color="#E02D1F"/>
+      <stop offset="0" stop-color="#FF5B52"/>
+      <stop offset="1" stop-color="#D81F1F"/>
     </linearGradient>
   </defs>
-  <path d="M64 7 L111 24 V59 C111 90 91 112 64 121 C37 112 17 90 17 59 V24 Z" fill="url(#shield)"/>
-  <path d="M64 15 L103 29 V59 C103 85 86 104 64 112 C42 104 25 85 25 59 V29 Z" fill="none" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="2"/>
-  <rect x="42" y="32" width="9" height="66" rx="4.5" fill="#FFFFFF"/>
-  <path d="M51 35 C62 28 73 42 89 35 V67 C73 74 62 60 51 67 Z" fill="url(#flag)"/>
+  <rect x="16" y="16" width="96" height="96" rx="24" fill="url(#tile)"/>
+  <rect x="16.5" y="16.5" width="95" height="95" rx="23.5" fill="none" stroke="#FFFFFF" stroke-opacity=".09"/>
+  <rect x="39" y="33" width="8.5" height="62" rx="4.25" fill="#F4F4F5"/>
+  <path d="M47.5 37 C60 30 72 44 89 37 V68 C72 75 60 61 47.5 68 Z" fill="url(#flag)"/>
 </svg>

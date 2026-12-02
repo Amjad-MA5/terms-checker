@@ -58,4 +58,4 @@ If this policy changes, the new version will be published at the same address wi
 
 ## Contact
 
-Questions or concerns: open an issue on the project's GitHub page: `<ADD YOUR GITHUB REPOSITORY URL HERE>`
+Questions or concerns: open an issue on the project's GitHub page: https://github.com/Amjad-MA5/terms-checker/issues
