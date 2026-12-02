@@ -167,7 +167,7 @@ try {
     const { sessionId, errors } = await openPage(cdp, `${base}/signup.html`);
     const info = await waitFor(async () => {
       const b = await bannerInfo(cdp, sessionId);
-      return b && /Watch out/.test(b.text) && !/Reading the/.test(b.text) ? b : null;
+      return b && /red flags? before you sign up/.test(b.text) && !/Reading the/.test(b.text) ? b : null;
     }, 10000);
     check('signup: banner appears', !!info, info ? info.text.slice(0, 300) : 'no banner');
     check('signup: chips are capped with "+N more"', !!info && /\+\d+ more/.test(info.text));
@@ -280,7 +280,7 @@ try {
     check('welcome: page in welcome mode with every rule listed', mode === 'welcome' && Number(rules) >= 25, result.value);
     check('welcome: live demo banner renders in the frame', demo === 'true', result.value);
     const banner = await bannerInfo(cdp, sessionId);
-    check('welcome: demo banner shows real findings', !!banner && /Watch out: 4 red flags/.test(banner.text), banner ? banner.text.slice(0, 160) : '');
+    check('welcome: demo banner shows real findings', !!banner && /4 red flags before you sign up/.test(banner.text), banner ? banner.text.slice(0, 160) : '');
     check('welcome: no script errors', errors.length === 0, errors.join('\n'));
     await screenshot(cdp, sessionId, '4-welcome.png');
     if (banner && banner.detailsBtn) {

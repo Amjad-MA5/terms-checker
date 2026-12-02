@@ -152,6 +152,22 @@ try {
   const info = await hostInfo();
   check('firefox signup: banner is visible', !!info && info.h > 40 && info.w > 300, JSON.stringify(info));
   await shot('firefox-signup.png');
+
+  // Open the details panel. The banner's shadow root is closed to the page, but WebDriver can reach it.
+  const ELEMENT = 'element-6066-11e4-a52e-4f735466cecf';
+  const SHADOW = 'shadow-6066-11e4-a52e-4f735466cecf';
+  const ref = (r) => (r.value || r)[ELEMENT];
+  const hostEl = ref(await m.send('WebDriver:FindElement', { using: 'css selector', value: 'tcrf-red-flagger' }));
+  const shadowRoot = (await m.send('WebDriver:GetShadowRoot', { id: hostEl })).value[SHADOW];
+  const inBanner = async (css) => ref(await m.send('WebDriver:FindElementFromShadowRoot', { shadowRoot, using: 'css selector', value: css }));
+  await m.send('WebDriver:ElementClick', { id: await inBanner('button[aria-expanded]') });
+  await sleep(600);
+  const panelText = (await m.send('WebDriver:GetElementText', { id: await inBanner('.panel') })).value;
+  const expected = ['Red flags', 'Worth checking', 'Possible issues', 'What you can do', 'Show me', 'Checked:'];
+  const missing = expected.filter((t) => !panelText.includes(t));
+  check('firefox signup: details panel shows grouped findings', missing.length === 0, missing.length ? `missing: ${missing.join(', ')}` : '');
+  await shot('firefox-signup-details.png');
+
   check('firefox checkout: banner appears', await visit('checkout.html'));
   await sleep(2000);
   await shot('firefox-checkout.png');
