@@ -1,9 +1,11 @@
 // Builds store-ready packages:
 //   dist/chrome/   + dist/red-flagger-chrome-<version>.zip   (Chrome Web Store, Edge Add-ons, Opera, Brave…)
 //   dist/firefox/  + dist/red-flagger-firefox-<version>.zip  (addons.mozilla.org)
+//   dist/red-flagger-source-<version>.zip                     (source code upload for addons.mozilla.org)
 // No dependencies: includes a tiny ZIP writer (stores require forward-slash paths,
 // which some built-in OS zip tools get wrong).
-import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, statSync, cpSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, statSync, cpSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { deflateRawSync } from 'node:zlib';
 import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,8 +48,7 @@ function dosTime(d) {
     date: ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()
   };
 }
-function zip(dir, outFile) {
-  const files = listFiles(dir);
+function zip(dir, outFile, files = listFiles(dir)) {
   const now = dosTime(new Date());
   const locals = [];
   const centrals = [];
@@ -149,4 +150,33 @@ for (const [name, transform] of Object.entries(targets)) {
   if (lockedZips.has(name)) {
     console.warn(`         note: dist/red-flagger-${name}-${version}.zip is in use by another program (a browser or OneDrive?) and is OUT OF DATE.`);
   }
+}
+
+// ── source package ──
+// addons.mozilla.org asks for the source whenever a packaged file was made by a tool. Here that's
+// the language model (scripts/build-model.mjs) and the Firefox manifest (this script). The source zip
+// holds every file git tracks, as it is on disk right now. New files must be `git add`-ed to be included.
+let tracked = null;
+try {
+  tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+    .split('\0')
+    .filter(Boolean)
+    .map((p) => join(root, p))
+    .filter((p) => existsSync(p));
+} catch {
+  /* not a git checkout (e.g. a downloaded ZIP), or git isn't installed */
+}
+if (tracked && tracked.length) {
+  let sourceName = `red-flagger-source-${version}.zip`;
+  try {
+    rmSync(join(dist, sourceName), { force: true, maxRetries: 5, retryDelay: 300 });
+  } catch (e) {
+    if (e.code !== 'EPERM' && e.code !== 'EBUSY') throw e;
+    sourceName = `red-flagger-source-${version}-rebuilt.zip`;
+  }
+  const sourceFile = join(dist, sourceName);
+  const count = zip(root, sourceFile, tracked);
+  console.log(`${'source'.padEnd(8)} git-tracked files  ->  dist/${sourceName}  (${count} files, ${(statSync(sourceFile).size / 1024).toFixed(1)} KB)`);
+} else {
+  console.warn('source   skipped: needs a git checkout with git installed.');
 }
