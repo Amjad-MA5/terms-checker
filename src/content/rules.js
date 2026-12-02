@@ -29,7 +29,7 @@
     new RegExp(String.raw`(?:\bnot|\bnever|n't|\bno longer)\s+(?:[\w-]+\s+){0,${words}}?(?:${verbs})\b`, 'i');
 
   // Bump whenever rules change, so cached results for linked documents are refreshed.
-  TCRF.RULES_VERSION = 1;
+  TCRF.RULES_VERSION = 2;
 
   TCRF.SEVERITY_RANK = { high: 3, medium: 2, low: 1 };
 

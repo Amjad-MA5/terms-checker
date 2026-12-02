@@ -85,6 +85,8 @@ async function bannerInfo(cdp, sessionId) {
 }
 
 async function click(cdp, sessionId, node) {
+  await cdp.send('DOM.scrollIntoViewIfNeeded', { backendNodeId: node.backendNodeId }, sessionId).catch(() => {});
+  await sleep(150);
   const { model } = await cdp.send('DOM.getBoxModel', { backendNodeId: node.backendNodeId }, sessionId);
   const q = model.content;
   const x = (q[0] + q[4]) / 2;
@@ -187,7 +189,28 @@ try {
       const missing = titles.filter((t) => !open || !open.text.includes(t));
       check('signup: details list the expected findings', missing.length === 0, missing.length ? `missing: ${missing.join(', ')}` : '');
       check('signup: details show tips, quotes and sources', !!open && /What you can do/.test(open.text) && /Checked:/.test(open.text) && /From the/.test(open.text));
+      check(
+        'signup: meaning-based match from the background model shows as a possible issue',
+        !!open && /Possible issues/.test(open.text) && /You’re agreeing to marketing messages/.test(open.text) && /Similar meaning/.test(open.text),
+        open ? (open.text.match(/Possible issues.{0,200}/) || ['(no "Possible issues" section)'])[0] : ''
+      );
       await screenshot(cdp, sessionId, '2-signup-details.png');
+
+      // Design review capture (not a store asset): the "possible issue" styling.
+      if (wantShots) {
+        const { root: doc } = await cdp.send('DOM.getDocument', { depth: -1, pierce: true }, sessionId);
+        let target = null;
+        walk(doc, (n) => {
+          if ((n.attributes || []).includes('f-marketing-consent')) target = n;
+        });
+        if (target) {
+          await cdp.send('DOM.scrollIntoViewIfNeeded', { backendNodeId: target.backendNodeId }, sessionId);
+          await sleep(300);
+          const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' }, sessionId);
+          mkdirSync(join(root, 'dist', 'review'), { recursive: true });
+          writeFileSync(join(root, 'dist', 'review', 'possible-issue.png'), Buffer.from(data, 'base64'));
+        }
+      }
 
       // "Show me" scrolls to and outlines the sentence on the page.
       if (open && open.showMeBtn) {
@@ -214,7 +237,7 @@ try {
 
   // 2. Checkout page: card fields + pre-ticked add-on + fees.
   {
-    const { sessionId, errors } = await openPage(cdp, `${base}/checkout.html`, 'dark');
+    const { sessionId, errors } = await openPage(cdp, `${base}/checkout.html`, 'dark'); // dark OS theme: banner must stay light
     const info = await waitFor(async () => {
       const b = await bannerInfo(cdp, sessionId);
       return b && /before you pay/.test(b.text) && !/Reading the/.test(b.text) ? b : null;
@@ -277,14 +300,6 @@ try {
       );
       mkdirSync(join(root, 'dist', 'review'), { recursive: true });
       writeFileSync(join(root, 'dist', 'review', 'welcome-full.png'), Buffer.from(data, 'base64'));
-      await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] }, sessionId);
-      await sleep(400);
-      const dark = await cdp.send(
-        'Page.captureScreenshot',
-        { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: 1280, height: Math.ceil(cssContentSize.height), scale: 1 } },
-        sessionId
-      );
-      writeFileSync(join(root, 'dist', 'review', 'welcome-full-dark.png'), Buffer.from(dark.data, 'base64'));
     }
   }
   {

@@ -157,7 +157,7 @@ test('buildReport ranks by severity, counts levels, and lets red flags suppress 
   assert.equal(report.findings[0].rule.severity, 'high');
   assert.ok(!report.goods.some((g) => g.rule.id === 'no-sell'), 'no-sell should be suppressed by sells-data');
   assert.equal(report.findings.find((f) => f.rule.id === 'arbitration').evidence[0].source, terms);
-  assert.deepEqual(report.counts, { high: 2, medium: 1, low: 0, good: 0 });
+  assert.deepEqual(report.counts, { high: 2, medium: 1, low: 0, good: 0, possible: 0 });
 });
 
 test('buildReport can hide low-priority notes', () => {

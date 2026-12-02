@@ -124,7 +124,7 @@ const targets = {
   chrome: (m) => m,
   firefox: (m) => {
     const ff = structuredClone(m);
-    ff.background = { scripts: ['background.js'] };
+    ff.background = { scripts: ['shared/vectors.js', 'content/rules.js', 'content/examples.js', 'background.js'] };
     delete ff.minimum_chrome_version;
     ff.browser_specific_settings = {
       gecko: {

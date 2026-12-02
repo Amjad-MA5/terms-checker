@@ -106,7 +106,9 @@ writeFileSync(
   ].join('\n')
 );
 const ff = spawn(findFirefox(), ['--marionette', '--headless', '--no-remote', '--profile', profile, '--width', '1280', '--height', '800'], {
-  stdio: 'ignore'
+  stdio: 'ignore',
+  // Lets the test read the add-on's internal UUID so it can open an extension page (test profile only).
+  env: { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' }
 });
 
 try {
@@ -159,6 +161,29 @@ try {
     return (await m.send('WebDriver:ExecuteScript', { script: 'return !!document.querySelector("tcrf-red-flagger")', args: [] })).value;
   })();
   check('firefox login: no banner', !loginShown);
+
+  // Meaning-based matching runs in Firefox's background page: ask it directly from an extension page.
+  await m.send('Marionette:SetContext', { value: 'chrome' });
+  const { value: uuidJson } = await m.send('WebDriver:ExecuteScript', {
+    script: 'return Services.prefs.getStringPref("extensions.webextensions.uuids", "{}");',
+    args: []
+  });
+  await m.send('Marionette:SetContext', { value: 'content' });
+  const uuid = JSON.parse(uuidJson)[addonId];
+  await m.send('WebDriver:Navigate', { url: `moz-extension://${uuid}/options/options.html` });
+  await sleep(800);
+  const { value: sem } = await m.send('WebDriver:ExecuteScript', {
+    script: `const w = window.wrappedJSObject || window;
+      const api = w.browser || w.chrome;
+      return api.runtime.sendMessage({ type: 'tcrf:semantic', sentences: arguments[0] }).then((r) => JSON.stringify(r));`,
+    args: [["Signing up means we'll send you deals and promotions by text and email.", 'Our office is closed on public holidays.']]
+  });
+  const parsed = JSON.parse(sem || '{}');
+  check(
+    'firefox background: meaning-based matching works',
+    parsed.ok === true && parsed.matches.length === 1 && parsed.matches[0].ruleId === 'marketing-consent',
+    sem
+  );
   await m.send('WebDriver:DeleteSession').catch(() => {});
 } catch (e) {
   check('firefox run', false, e.stack || String(e));
