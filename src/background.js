@@ -19,6 +19,7 @@ const MAX_BYTES = 3 * 1024 * 1024;
 const TIMEOUT_MS = 10000;
 const CACHE_MAX_AGE = 3 * 24 * 60 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 80;
+const SEEN_MAX_AGE = 30 * 24 * 60 * 60 * 1000; // matches SEEN_TTL in content.js and the promise in PRIVACY.md
 
 const BADGE_COLORS = { high: '#D92D20', medium: '#DC6803', low: '#667085', none: '#079455' };
 
@@ -170,6 +171,11 @@ async function pruneCache() {
     const fresh = docs.filter(([k]) => !stale.includes(k)).sort((a, b) => b[1].ts - a[1].ts);
     const overflow = fresh.slice(CACHE_MAX_ENTRIES).map(([k]) => k);
     if (stale.length || overflow.length) await chrome.storage.local.remove([...stale, ...overflow]);
+    // Sites where a banner was shown: forget them after 30 days, even if no new banner appears.
+    if (all.seen && typeof all.seen === 'object') {
+      const kept = Object.entries(all.seen).filter(([, v]) => v && now - v.ts < SEEN_MAX_AGE);
+      if (kept.length !== Object.keys(all.seen).length) await chrome.storage.local.set({ seen: Object.fromEntries(kept) });
+    }
   } catch (e) {
     /* ignore */
   }

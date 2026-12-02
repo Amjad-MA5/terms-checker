@@ -14,47 +14,66 @@ Terms & Conditions Red-Flagger
 
 > Spots auto-renewals, forced arbitration, data selling and other fine-print traps on signup and checkout pages.
 
+**Firefox AMO summary** (up to 250 characters, so it can say a little more):
+
+> Spots auto-renewals, free trials that turn paid, forced arbitration, data selling and other fine-print traps on signup and checkout pages, and explains each one in plain English. Everything runs on your device.
+
 ## Detailed description
+
+(Same text for every store. Plain text, no emoji or HTML, so it renders the same on Chrome, Edge and Firefox.)
 
 ```
 Nobody reads the Terms & Conditions. Red-Flagger reads them for you.
 
-When you're about to sign up for something or pay, Red-Flagger scans the page's fine print and the Terms, Privacy and Billing policies it links to. It then shows a single, easy-to-read banner with the things you'd actually want to know before clicking "Agree".
+When you're about to sign up for something or pay, Red-Flagger checks the page's fine print and the Terms, Privacy and Billing policies it links to. A small banner at the top of the page then tells you what you'd be agreeing to, in plain English, before you click "Agree".
+
+HOW IT WORKS
+- Open a signup or checkout page. If there's anything worth knowing, a banner appears with the number of red flags and a short tag for each one.
+- Click "See details" for everything it found, grouped into Red flags, Worth checking, Possible issues and Good signs.
+- Open any item for a plain-English explanation, what you can do about it, and the exact sentence from the terms, highlighted. "Show me" scrolls to that sentence on the page.
+- On any other page, such as a Terms of Service page, click the toolbar button and choose "Scan this page".
 
 WHAT IT FLAGS
-🔁 Auto-renewals: you'll keep being charged until you cancel
-⏳ Free trials that quietly turn into paid plans
-📞 Hard-to-cancel plans: cancellation fees, minimum terms, "call to cancel"
-📅 Cancel-by deadlines
-🚫 No-refund policies
-📈 Prices that can go up later
-🧾 Extra service, processing and restocking fees
-⚖️ Forced arbitration: giving up your right to go to court
-👥 Class-action waivers
-🏛️ Jury-trial waivers and short deadlines to bring a claim
-💸 Selling your personal information
-📢 Sharing your data for targeted advertising
-🤖 Using your data to train AI
-📍 Collecting sensitive data such as precise location or biometrics
-📬 Signing you up for marketing texts and emails
-📸 Broad rights to use the photos and posts you upload
-☑️ Boxes that are already ticked for you, like add-ons or marketing opt-ins
+Your money
+- Subscriptions that renew automatically
+- Free trials that turn into paid plans
+- Plans that are hard to cancel: cancellation fees, minimum terms, "call to cancel"
+- Cancel-by deadlines
+- No-refund policies
+- Prices that can go up later
+- Extra service, processing and restocking fees
+- Boxes already ticked for you, such as paid add-ons or marketing opt-ins
 
-It also points out good signs, such as "doesn't sell your data", "cancel anytime" or "you can opt out of arbitration".
+Your rights
+- Forced arbitration: giving up your right to go to court
+- Class-action waivers
+- Jury-trial waivers
+- Short deadlines to bring a claim
 
-DESIGNED FOR EVERYONE
-• One banner, colour-coded: red means watch out, amber means heads up
-• Plain English: what each clause means for you, and what you can do about it
-• The exact sentence it found, highlighted, with a "Show me" button that jumps to it on the page
-• Minimise it to a small pill, or switch it off for any site with one click
-• Understands meaning, not just keywords: a small model on your device also catches clauses worded in unusual ways, clearly marked as "possible"
+Your data
+- Selling your personal information
+- Sharing your data for targeted advertising
+- Using your data to train AI
+- Collecting sensitive data such as precise location or biometrics
+- Signing you up for marketing texts and emails
+- Broad rights to use the photos and posts you upload
+
+It also notes common fine print worth knowing, like terms that can change, capped liability and credits that expire, and points out good signs such as "doesn't sell your data", "cancel anytime" or "you can opt out of arbitration".
+
+UNDERSTANDS MEANING, NOT JUST KEYWORDS
+A small language model built into the add-on also catches clauses worded in unusual ways. These are marked as "possible", so you can read the sentence and decide for yourself.
+
+STAYS OUT OF YOUR WAY
+- Quiet on every page that isn't a signup or checkout
+- Minimise it to a small button in the corner, or switch it off for any site in one click
+- Put the banner at the top or bottom of the page
 
 PRIVATE BY DESIGN
-• Everything runs on your device. No accounts, no tracking, no analytics, no servers.
-• Linked policy pages are downloaded straight from the website, without your cookies.
-• Free and open source.
+- Everything is analysed on your device. No accounts, no tracking, no analytics, no servers.
+- Linked policy pages are downloaded straight from the website, without your cookies or login.
+- Free and open source (MIT licence).
 
-Red-Flagger gives automated summaries and isn't legal advice, but it's a lot better than not reading the fine print at all.
+Red-Flagger gives automated summaries and isn't legal advice. It can miss things, but it's a lot better than not reading the fine print at all.
 ```
 
 ## Category
@@ -113,6 +132,43 @@ The screenshots use fictional demo sites from `tests/demo/`. Regenerate them wit
 - Data collection is declared in the manifest as `"none"`, so AMO's consent screen shows no data collection.
 - **Bundled binary file:** `model/vectors.bin` is data, not code. It holds the int8-quantised word vectors of the MIT-licensed [potion-base-8M](https://huggingface.co/minishlab/potion-base-8M) embedding model, converted by `scripts/build-model.mjs`. Origin and license are in `model/NOTICE.md`. All code that reads it is plain JavaScript in `shared/vectors.js`.
 - The add-on ID is fixed in `scripts/build.mjs` (`GECKO_ID`). Never change it after your first upload.
+- **License:** MIT License (matches `LICENSE` and `package.json`).
+
+### Privacy policy field (AMO hosts the text itself, so paste it rather than a link)
+
+Plain text, kept in step with `PRIVACY.md`. Replace the contact line first.
+
+```
+Terms & Conditions Red-Flagger: Privacy Policy
+Last updated: 2 December 2026
+
+In short: Red-Flagger does not collect, send or sell any data. Everything is analysed inside your browser. There are no accounts, no analytics, no tracking and no ads, and the developer runs no servers.
+
+WHAT THE ADD-ON READS
+- The current page. On each website it checks, on your device, whether the page looks like a signup or checkout page. Only then, or when you click "Scan this page", does it read the page's visible text and checkbox labels. It never reads what you type into forms.
+- Linked policy pages. If the page links to its Terms, Privacy Policy or Billing/Refund policy, the add-on downloads those pages directly from that website so it can read them too. These requests go only to the address the website linked to, are sent without your cookies, login or referrer, never go to private or local-network addresses, and can be switched off in Settings ("Read linked Terms & Privacy pages").
+
+WHAT IS STORED (in your browser's add-on storage only)
+- Your settings (switches, banner position, paused sites). Kept until you change them or uninstall. If you use Firefox Sync, Firefox may sync these settings between your own devices.
+- Results for linked policy pages (which red flags were found, with short quoted sentences, keyed by the page's address), so the same page isn't downloaded again on every visit. Deleted after 3 days.
+- For each site where a banner was shown: the site name, which red flags were found, and when, so the banner starts minimised if you've already seen the same flags there. Deleted after 30 days; at most 300 sites.
+You can delete saved results at any time in Settings > "Clear saved results". Uninstalling the add-on removes everything.
+
+WHAT IT DOESN'T DO
+- It doesn't collect personal information, browsing history, form contents, passwords or payment details.
+- It doesn't use remote code. All code ships inside the add-on.
+- Meaning-based matching uses a small language model that is bundled with the add-on and runs on your device. Nothing is sent to any AI service.
+- It doesn't share data with or sell data to anyone.
+
+NOT LEGAL ADVICE
+The add-on gives automated, plain-English summaries. It can miss things or be wrong.
+
+CHANGES
+If this policy changes, the updated version will be published here with a new date.
+
+CONTACT
+<your public GitHub repository URL, or a contact email address>
+```
 
 ## Notes for reviewers (optional field)
 

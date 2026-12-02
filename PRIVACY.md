@@ -20,7 +20,7 @@ To do its job, the extension reads the text of the web pages you visit, **on you
    - go only to the address the website itself linked to,
    - are sent **without your cookies or login**, and without a referrer,
    - are never sent to private or local-network addresses (unless you're already on one),
-   - can be switched off in Settings (**Also read linked Terms & Privacy pages**).
+   - can be switched off in Settings (**Read linked Terms & Privacy pages**).
 
 ## What is stored, and where
 

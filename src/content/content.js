@@ -243,7 +243,10 @@
       const prev = seen[site];
       const recent = !!prev && prev.sig === sig && Date.now() - prev.ts < SEEN_TTL;
       seen[site] = { sig, ts: Date.now() };
-      const entries = Object.entries(seen).sort((a, b) => b[1].ts - a[1].ts).slice(0, 300);
+      const entries = Object.entries(seen)
+        .filter(([, v]) => v && Date.now() - v.ts < SEEN_TTL) // forget sites after 30 days (see PRIVACY.md)
+        .sort((a, b) => b[1].ts - a[1].ts)
+        .slice(0, 300);
       await api.storage.local.set({ seen: Object.fromEntries(entries) });
       return recent;
     } catch (e) {
