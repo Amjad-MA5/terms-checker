@@ -43,17 +43,40 @@ page loads ─▶ page-detect.js ─ is this a signup/checkout page? ─ no ─�
       finds Terms / Privacy / Billing links ─▶ background.js downloads them
                      │                          (no cookies, private IPs blocked)
                      ▼
-      rules.js matched sentence by sentence (with negation: "we do NOT sell…")
+      every sentence is checked two ways:
+        1. patterns   rules.js, exact legal wording, with negation ("we do NOT sell…")
+        2. meaning    background.js + vectors.js, an on-device embedding model compares
+                      each sentence with example clauses (examples.js)
                      ▼
       banner.js shows one banner (closed Shadow DOM, so the site can't restyle or read it)
 ```
 
+### Two kinds of matching
+
+| | Patterns | Meaning (vectors) |
+|---|---|---|
+| How | Regular expressions for known legal wording | Each sentence becomes a 256-number vector and is compared with example clauses for every red flag |
+| Strength | Precise and predictable | Catches unusual wording: *"Your plan keeps billing each cycle until you end it"* |
+| Weakness | Misses paraphrases | Knows the topic better than who-does-what, so it's kept on a short leash |
+| In the banner | Confirmed findings | Adds quotes to confirmed findings; on its own it's shown as a **possible** issue (dashed chip with "?"), never counted in the headline or badge |
+
+The meaning model is [potion-base-8M](https://huggingface.co/minishlab/potion-base-8M) (MIT), a static embedding model distilled from a sentence transformer. It's quantised to 7.3 MB and runs inside the extension's background worker. There's no network access and no neural-network runtime, just look-ups and averages, so a long policy takes milliseconds. To keep it reliable:
+- a sentence must be closer to a red-flag example than to any of ~60 **neutral** everyday sentences
+- a broad **topic gate** per rule must match the quoted clause itself
+- negations and look-alikes are filtered: consumer rights, the user's own powers, reminder emails
+- each sentence gets at most one meaning-based label
+
+Thresholds were calibrated on held-out sentences and checked against real policies from Dropbox, Netflix, Signal, Spotify and DuckDuckGo. On the held-out set it finds about 70% of paraphrases the patterns miss, with no false alarms. The tests in `tests/semantic.test.mjs` lock this in, including regressions for every false positive found in real policies. You can turn it off in Settings → Smart matching.
+
 | File | What it does |
 |---|---|
 | `src/content/rules.js` | **The rule book.** Every red flag: severity, chip label, plain-English explanation, tip, regex patterns and negations. |
+| `src/content/examples.js` | Example sentences per red flag for meaning-based matching, the "neutral" everyday sentences, and per-rule topic gates. |
+| `src/shared/vectors.js` | On-device vector matching: WordPiece tokenizer, static embeddings, nearest-example search. |
+| `src/model/` | The bundled embedding model (7.3 MB, MIT, see `NOTICE.md`). |
 | `src/content/analyzer.js` | Text normalisation, sentence splitting, rule matching, merging results, HTML→text. Pure functions, unit-tested in Node. |
 | `src/content/page-detect.js` | Signup/checkout detection (URL, buttons, password and card fields, "By clicking… you agree" text), policy-link discovery, pre-ticked boxes. |
-| `src/content/banner.js` | The banner UI, "Show me", minimise pill, light/dark themes. |
+| `src/content/banner.js` | The banner UI, "Show me", minimise pill. |
 | `src/content/content.js` | Orchestration: when to scan, single-page-app navigation, caching, badge, popup messages. |
 | `src/background.js` | Fetches linked policy pages, sets the badge, opens the welcome page on install. |
 | `src/popup/`, `src/options/` | Toolbar popup (status, scan any page, pause a site) and the settings/welcome page. |
@@ -69,7 +92,10 @@ Rules live in [`src/content/rules.js`](src/content/rules.js). To add or change o
 1. Edit or add a rule (`id`, `severity`, `icon`, `chip`, `title`, `explain`, `tip`, `hint`, `patterns`, `negations`).
 2. Add example sentences to [`tests/analyzer.test.mjs`](tests/analyzer.test.mjs): one in `SHOULD_FLAG`, and any look-alikes in `SHOULD_NOT_FLAG`.
 3. Run `npm test`.
-4. Bump `TCRF.RULES_VERSION` so users' cached results are refreshed.
+4. For meaning-based matching, add a few varied example sentences to [`src/content/examples.js`](src/content/examples.js), and cases to [`tests/semantic.test.mjs`](tests/semantic.test.mjs).
+5. Bump `TCRF.RULES_VERSION` so users' cached results are refreshed.
+
+**Rebuilding the model** (only needed to change models): download `model.safetensors` and `tokenizer.json` from the model page into a folder, then run `node scripts/build-model.mjs <folder>`.
 
 ---
 
@@ -77,7 +103,7 @@ Rules live in [`src/content/rules.js`](src/content/rules.js). To add or change o
 
 | Command | What it checks |
 |---|---|
-| `npm test` | 90+ unit tests of the rules and analyzer (Node 18+, no dependencies) |
+| `npm test` | 115 unit tests: the rules, the analyzer, the tokenizer and model, held-out recall and false-alarm checks, and real-world regressions (Node 18+, no dependencies) |
 | `npm run e2e` | Loads the real extension into headless Chrome, visits the demo pages, checks the banner, details, "Show me", minimise, popup and settings |
 | `npm run e2e:firefox` | Builds, then runs the Firefox package in headless Firefox |
 | `npm run screenshots` | Same as `e2e`, and saves store screenshots to `store/screenshots/` |
@@ -105,7 +131,7 @@ All store text, permission justifications and image sizes are in [`store/LISTING
 ## Limitations
 
 - **English only** for now. The rules match English wording.
-- **Pattern matching, not AI.** It's fast, private and predictable, but it can miss unusual wording or occasionally flag something harmless. Every finding shows its source sentence so people can judge for themselves.
+- **Automated reading has limits.** Patterns can miss unusual wording, and the meaning model can misread a sentence (that's why its finds are labelled "possible"). Every finding shows its source sentence so people can judge for themselves.
 - Terms pages that only render with JavaScript can't be read in the background. They're listed as "couldn't read" with a link.
 - Payment forms inside third-party iframes (for example, embedded card fields) aren't scanned. Their surrounding page and linked terms are.
 - **Not legal advice.**

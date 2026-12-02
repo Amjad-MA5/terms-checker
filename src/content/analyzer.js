@@ -85,19 +85,28 @@
     return null;
   }
 
-  /**
-   * Analyse one document.
-   * @returns {Object<string, {mentions:number, evidence:Array}>} keyed by rule id
-   */
-  function analyzeText(raw, source) {
+  /** Normalise text and split it into unique sentences: { orig, norm, sentences:[{s, e, text}] }. */
+  function prepareDocument(raw) {
     const { orig, norm } = prepareText(raw);
-    const hits = {};
+    const sentences = [];
     const seen = new Set();
     for (const [s, e] of sentenceRanges(norm)) {
-      const sentence = norm.slice(s, e);
-      const key = sentence.toLowerCase();
+      const text = norm.slice(s, e);
+      const key = text.toLowerCase();
       if (seen.has(key)) continue; // pages often repeat the same fine print
       seen.add(key);
+      sentences.push({ s, e, text });
+    }
+    return { orig, norm, sentences };
+  }
+
+  /**
+   * Pattern (regex) matching over a prepared document.
+   * @returns {Object<string, {mentions:number, evidence:Array}>} keyed by rule id
+   */
+  function matchPatterns(doc, source) {
+    const hits = {};
+    for (const { s, e, text: sentence } of doc.sentences) {
       for (const rule of TCRF.RULES) {
         if (!rule.patterns) continue;
         if (rule.hint && !rule.hint.test(sentence)) continue;
@@ -106,8 +115,32 @@
         const h = hits[rule.id] || (hits[rule.id] = { mentions: 0, evidence: [] });
         h.mentions++;
         if (h.evidence.length < MAX_EVIDENCE) {
-          h.evidence.push({ text: orig.slice(s, e), start: m.start, end: m.end, source: source || null });
+          h.evidence.push({ text: doc.orig.slice(s, e), start: m.start, end: m.end, source: source || null, how: 'pattern' });
         }
+      }
+    }
+    return hits;
+  }
+
+  /** Pattern matching only (synchronous). Meaning matches are added with addMeaningMatches. */
+  function analyzeText(raw, source) {
+    return matchPatterns(prepareDocument(raw), source);
+  }
+
+  /**
+   * Add meaning-based matches (from TCRF.vectors.scan, run in the background worker) to pattern hits.
+   * @param matches  [{ i, ruleId, start, end, score }] where i indexes doc.sentences
+   */
+  function addMeaningMatches(hits, doc, matches, source) {
+    for (const m of matches || []) {
+      const sent = doc.sentences[m.i];
+      if (!sent || !TCRF.RULES_BY_ID[m.ruleId]) continue;
+      const text = doc.orig.slice(sent.s, sent.e);
+      const h = hits[m.ruleId] || (hits[m.ruleId] = { mentions: 0, evidence: [] });
+      if (h.evidence.some((ev) => ev.text === text)) continue; // the patterns already quoted this sentence
+      h.mentions++;
+      if (h.evidence.length < MAX_EVIDENCE) {
+        h.evidence.push({ text, start: m.start, end: m.end, source: source || null, how: 'meaning', score: m.score });
       }
     }
     return hits;
@@ -116,6 +149,9 @@
   /**
    * Merge per-document hits into one report, in the order the parts are given
    * (put the current page first so its quotes are shown first).
+   *
+   * A finding is "possible" when it was found only by meaning (no pattern matched anywhere).
+   * Possible findings are listed, but never counted in the headline, badge or level.
    * @param {Array<{source:Object, hits:Object}>} parts
    */
   function buildReport(parts, options) {
@@ -127,17 +163,23 @@
         if (!TCRF.RULES_BY_ID[id]) continue;
         const cur = byRule.get(id) || { mentions: 0, evidence: [] };
         cur.mentions += h.mentions || 0;
-        for (const ev of h.evidence || []) {
-          if (cur.evidence.length >= MAX_EVIDENCE) break;
-          cur.evidence.push({ ...ev, source: ev.source || part.source || null });
-        }
+        for (const ev of h.evidence || []) cur.evidence.push({ ...ev, how: ev.how || 'pattern', source: ev.source || part.source || null });
         byRule.set(id, cur);
       }
     }
+    for (const h of byRule.values()) {
+      h.possible = !h.evidence.some((ev) => ev.how !== 'meaning');
+      // Exact-wording quotes first, then similar-meaning ones; keep a few.
+      h.evidence = h.evidence
+        .map((ev, i) => [ev, i])
+        .sort((a, b) => (a[0].how === 'meaning') - (b[0].how === 'meaning') || a[1] - b[1])
+        .slice(0, MAX_EVIDENCE)
+        .map(([ev]) => ev);
+    }
 
-    // A good sign is hidden if the matching red flag was also found (red flag wins).
+    // A good sign is hidden if the matching red flag was also confirmed (red flag wins).
     for (const rule of TCRF.RULES) {
-      if (rule.kind === 'good' && rule.suppressedBy && rule.suppressedBy.some((id) => byRule.has(id))) {
+      if (rule.kind === 'good' && rule.suppressedBy && rule.suppressedBy.some((id) => byRule.has(id) && !byRule.get(id).possible)) {
         byRule.delete(rule.id);
       }
     }
@@ -147,16 +189,22 @@
     const goods = [];
     for (const [id, h] of byRule) {
       const rule = TCRF.RULES_BY_ID[id];
-      const item = { rule, mentions: h.mentions, evidence: h.evidence };
+      const item = { rule, mentions: h.mentions, evidence: h.evidence, possible: h.possible };
       if (rule.kind === 'good') goods.push(item);
       else if (rule.severity !== 'low' || showLow) findings.push(item);
     }
     const rank = TCRF.SEVERITY_RANK;
-    findings.sort((a, b) => rank[b.rule.severity] - rank[a.rule.severity] || order.get(a.rule.id) - order.get(b.rule.id));
-    goods.sort((a, b) => order.get(a.rule.id) - order.get(b.rule.id));
+    findings.sort(
+      (a, b) => a.possible - b.possible || rank[b.rule.severity] - rank[a.rule.severity] || order.get(a.rule.id) - order.get(b.rule.id)
+    );
+    goods.sort((a, b) => a.possible - b.possible || order.get(a.rule.id) - order.get(b.rule.id));
 
-    const counts = { high: 0, medium: 0, low: 0, good: goods.length };
-    for (const f of findings) counts[f.rule.severity]++;
+    const counts = { high: 0, medium: 0, low: 0, good: 0, possible: 0 };
+    for (const f of findings) {
+      if (f.possible) counts.possible++;
+      else counts[f.rule.severity]++;
+    }
+    counts.good = goods.filter((g) => !g.possible).length;
     const level = counts.high ? 'high' : counts.medium ? 'medium' : counts.low ? 'low' : 'none';
     return { findings, goods, counts, level };
   }
@@ -191,7 +239,7 @@
   function stripSources(hits) {
     const out = {};
     for (const [id, h] of Object.entries(hits || {})) {
-      out[id] = { mentions: h.mentions, evidence: h.evidence.map(({ text, start, end }) => ({ text, start, end })) };
+      out[id] = { mentions: h.mentions, evidence: h.evidence.map(({ text, start, end, how, score }) => ({ text, start, end, how, score })) };
     }
     return out;
   }
@@ -208,6 +256,9 @@
   Object.assign(TCRF, {
     prepareText,
     sentenceRanges,
+    prepareDocument,
+    matchPatterns,
+    addMeaningMatches,
     analyzeText,
     buildReport,
     htmlToText,

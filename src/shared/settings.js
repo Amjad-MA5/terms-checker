@@ -11,6 +11,7 @@
   const DEFAULTS = Object.freeze({
     enabled: true, // automatically check signup & checkout pages
     followLinks: true, // also read the Terms / Privacy pages the form links to
+    smartMatching: true, // also match clauses by meaning, using the on-device model
     showLow: true, // include common "good to know" boilerplate in the details
     position: 'top', // banner position: 'top' | 'bottom'
     pausedSites: [] // hostnames the user switched off

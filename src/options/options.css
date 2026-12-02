@@ -1,6 +1,6 @@
 /* ───────────────────────── Tokens ───────────────────────── */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   --bg: #fafafa;
   --surface: #ffffff;
@@ -49,48 +49,6 @@
   --font-display: ui-sans-serif, system-ui, -apple-system, 'Segoe UI Variable Display', 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
   --radius: 14px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #09090b;
-    --surface: #111113;
-    --surface-2: #18181b;
-    --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.15);
-    --fg: #fafafa;
-    --fg-2: #d4d4d8;
-    --muted: #a1a1aa;
-    --faint: #71717a;
-
-    --accent: #ec5d5e;
-    --accent-press: #f2777a;
-    --link: #70b8ff;
-
-    --high: #ff9592;
-    --high-soft: rgba(229, 72, 77, 0.14);
-    --high-line: rgba(229, 72, 77, 0.35);
-    --medium: #ffca16;
-    --medium-soft: rgba(255, 197, 61, 0.11);
-    --medium-line: rgba(255, 197, 61, 0.3);
-    --low: #b0b4ba;
-    --low-soft: rgba(255, 255, 255, 0.06);
-    --low-line: rgba(255, 255, 255, 0.14);
-    --good: #3dd68c;
-    --good-soft: rgba(48, 164, 108, 0.14);
-    --good-line: rgba(48, 164, 108, 0.35);
-
-    --topbar: rgba(9, 9, 11, 0.7);
-    --dot: rgba(255, 255, 255, 0.08);
-    --glow: rgba(229, 72, 77, 0.2);
-
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 20px -8px rgba(0, 0, 0, 0.6);
-    --shadow-lg: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 32px 64px -24px rgba(0, 0, 0, 0.8);
-
-    --toast-bg: #fafafa;
-    --toast-fg: #09090b;
-  }
 }
 
 /* ───────────────────────── Base ───────────────────────── */

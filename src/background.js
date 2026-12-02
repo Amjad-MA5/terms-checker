@@ -9,6 +9,12 @@
  */
 'use strict';
 
+// Chrome runs this as a service worker and loads the helpers here; Firefox lists them in the
+// manifest's background.scripts instead (see scripts/build.mjs).
+if (typeof importScripts === 'function') {
+  importScripts('shared/vectors.js', 'content/rules.js', 'content/examples.js');
+}
+
 const MAX_BYTES = 3 * 1024 * 1024;
 const TIMEOUT_MS = 10000;
 const CACHE_MAX_AGE = 3 * 24 * 60 * 60 * 1000;
@@ -110,11 +116,45 @@ function setBadge(tabId, count, level) {
   }
 }
 
+// ───────────── Meaning-based matching (one copy of the model, shared by all tabs) ─────────────
+
+let enginePromise = null;
+function getEngine() {
+  if (!enginePromise) {
+    enginePromise = (async () => {
+      const [buffer, vocab] = await Promise.all([
+        fetch(chrome.runtime.getURL('model/vectors.bin')).then((r) => r.arrayBuffer()),
+        fetch(chrome.runtime.getURL('model/vocab.txt')).then((r) => r.text())
+      ]);
+      const model = TCRF.vectors.loadModel(buffer, vocab);
+      return TCRF.vectors.buildIndex(model, TCRF.RULES, TCRF.NEUTRAL_EXAMPLES);
+    })().catch((e) => {
+      enginePromise = null; // try again next time
+      throw e;
+    });
+  }
+  return enginePromise;
+}
+
+async function semanticMatch(sentences) {
+  const list = (Array.isArray(sentences) ? sentences : []).slice(0, 8000).map((s) => String(s).slice(0, 2000));
+  try {
+    const index = await getEngine();
+    return { ok: true, matches: TCRF.vectors.scan(index, list) };
+  } catch (e) {
+    return { ok: false, error: String((e && e.message) || e) };
+  }
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || sender.id !== chrome.runtime.id) return;
   if (msg.type === 'tcrf:fetch') {
     fetchDocument(msg.url, sender.url || (sender.tab && sender.tab.url)).then(sendResponse);
     return true; // async response
+  }
+  if (msg.type === 'tcrf:semantic') {
+    semanticMatch(msg.sentences).then(sendResponse);
+    return true;
   }
   if (msg.type === 'tcrf:badge') {
     setBadge(sender.tab && sender.tab.id, Number(msg.count) || 0, String(msg.level || 'clear'));

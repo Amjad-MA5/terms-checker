@@ -263,7 +263,7 @@
     savedTimer = setTimeout(() => el.removeAttribute('data-show'), 1400);
   }
 
-  for (const key of ['enabled', 'followLinks', 'showLow']) {
+  for (const key of ['enabled', 'followLinks', 'smartMatching', 'showLow']) {
     const input = $(key);
     input.checked = !!settings[key];
     input.addEventListener('change', () => save({ [key]: input.checked }));
@@ -319,7 +319,7 @@
     if (area !== 'sync') return;
     settings = await TCRF.getSettings();
     renderPaused();
-    for (const key of ['enabled', 'followLinks', 'showLow']) $(key).checked = !!settings[key];
+    for (const key of ['enabled', 'followLinks', 'smartMatching', 'showLow']) $(key).checked = !!settings[key];
   });
 
   // ───────────────────────── Saved results (cache) ─────────────────────────

@@ -208,17 +208,26 @@
 
   function headline(report, opts) {
     const { high, medium, low } = report.counts;
+    const possibleFlags = report.findings.filter((f) => f.possible && f.rule.severity !== 'low').length;
+    const andPossible = possibleFlags ? `, and ${plural(possibleFlags, 'possible issue', 'possible issues')}` : '';
     const when = opts.kind === 'checkout' ? 'before you pay' : opts.kind === 'signup' ? 'before you sign up' : 'in this fine print';
     if (high) {
       return {
         title: `Watch out: ${plural(high, 'red flag', 'red flags')} ${when}`,
         sub: medium
-          ? `Plus ${plural(medium, 'more thing', 'more things')} worth checking. Here’s what it all means, in plain English.`
-          : 'Here’s what you’d be agreeing to, in plain English.'
+          ? `Plus ${plural(medium, 'more thing', 'more things')} worth checking${andPossible}. Here’s what it all means, in plain English.`
+          : possibleFlags
+            ? `Plus ${plural(possibleFlags, 'possible issue', 'possible issues')}. Here’s what it all means, in plain English.`
+            : 'Here’s what you’d be agreeing to, in plain English.'
       };
     }
-    if (medium) return { title: `Heads up: ${plural(medium, 'thing', 'things')} to check ${when}`, sub: 'Nothing alarming, but worth a quick look before you agree.' };
+    if (medium) {
+      const extra = possibleFlags ? ` (plus ${plural(possibleFlags, 'possible issue', 'possible issues')})` : '';
+      return { title: `Heads up: ${plural(medium, 'thing', 'things')} to check ${when}`, sub: `Nothing alarming, but worth a quick look before you agree${extra}.` };
+    }
     if (low) return { title: 'Looks fairly standard', sub: `${plural(low, 'common clause', 'common clauses')} worth knowing about.` };
+    const possible = report.counts.possible || 0;
+    if (possible) return { title: 'No clear red flags', sub: `But ${plural(possible, 'sentence reads', 'sentences read')} like one. Worth a quick look.` };
     return { title: 'No red flags found', sub: 'We didn’t spot any of the usual traps. It’s still worth skimming the key terms.' };
   }
 
@@ -226,29 +235,43 @@
     const sev = item.rule.kind === 'good' ? 'good' : item.rule.severity;
     return h(
       'button',
-      { class: `chip ${sev}`, type: 'button', onclick: onClick, title: item.rule.title },
+      {
+        class: `chip ${sev}${item.possible ? ' possible' : ''}`,
+        type: 'button',
+        onclick: onClick,
+        title: item.possible ? `Possible: ${item.rule.title} (similar meaning, check the wording)` : item.rule.title
+      },
       h('span', { class: 'chip-icon', 'aria-hidden': 'true' }, item.rule.icon),
-      item.rule.chip
+      item.rule.chip,
+      item.possible ? h('span', { class: 'chip-q', 'aria-label': 'possible' }, '?') : null
     );
   }
 
   function sourceLine(ev) {
     const src = ev.source || {};
+    const how =
+      ev.how === 'meaning'
+        ? h('span', { class: 'how', title: 'Found by comparing meaning, not exact words. Read the quote to judge for yourself.' }, 'Similar meaning')
+        : null;
     if (src.isPage) {
       return [
         h('span', null, 'On this page'),
+        how,
         h('button', { class: 'linkish', type: 'button', onclick: () => showMe(ev) }, 'Show me')
       ];
     }
     if (src.url) {
-      return h(
-        'span',
-        null,
-        'From the ',
-        h('a', { href: fragmentUrl(src.url, ev), target: '_blank', rel: 'noopener noreferrer', title: 'Opens the document at this sentence' }, src.label || 'linked document', ' ', icons.external())
-      );
+      return [
+        h(
+          'span',
+          null,
+          'From the ',
+          h('a', { href: fragmentUrl(src.url, ev), target: '_blank', rel: 'noopener noreferrer', title: 'Opens the document at this sentence' }, src.label || 'linked document', ' ', icons.external())
+        ),
+        how
+      ];
     }
-    return [h('span', null, 'In the fine print')];
+    return [h('span', null, 'In the fine print'), how];
   }
 
   function quote(ev) {
@@ -269,13 +292,17 @@
     const more = Math.max(rest.length, (item.mentions || 0) - 1);
     return h(
       'article',
-      { class: `finding ${sev}`, id: `f-${rule.id}`, tabindex: '-1' },
+      { class: `finding ${sev}${item.possible ? ' possible' : ''}`, id: `f-${rule.id}`, tabindex: '-1' },
       h(
         'div',
         { class: 'f-head' },
         h('span', { class: 'f-icon', 'aria-hidden': 'true' }, rule.icon),
         h('h3', { class: 'f-title' }, rule.title),
-        rule.kind === 'good' ? null : h('span', { class: `sev ${sev}` }, SEV_LABEL[sev])
+        item.possible
+          ? h('span', { class: 'sev possible' }, 'Possible')
+          : rule.kind === 'good'
+            ? null
+            : h('span', { class: `sev ${sev}` }, SEV_LABEL[sev])
       ),
       rule.explain ? h('p', { class: 'f-explain' }, rule.explain) : null,
       rule.tip ? h('p', { class: 'f-tip' }, h('strong', null, 'What you can do: '), rule.tip) : null,
@@ -304,8 +331,13 @@
   function renderCard() {
     const { report, opts } = current;
     const { title, sub } = headline(report, opts);
-    const flagItems = report.findings.filter((f) => f.rule.severity !== 'low');
-    const lowItems = report.findings.filter((f) => f.rule.severity === 'low');
+    const confirmed = report.findings.filter((f) => !f.possible);
+    const flagItems = confirmed.filter((f) => f.rule.severity !== 'low');
+    const lowItems = confirmed.filter((f) => f.rule.severity === 'low');
+    // Found only by meaning: shown, clearly marked, but never counted as confirmed red flags.
+    const possibleItems = report.findings.filter((f) => f.possible);
+    const possibleFlags = possibleItems.filter((f) => f.rule.severity !== 'low');
+    const confirmedGoods = report.goods.filter((g) => !g.possible);
 
     const openTo = (id) => () => {
       expanded = true;
@@ -320,8 +352,10 @@
     };
 
     // Keep the banner glanceable: the most serious items as chips, the rest behind "+N more".
-    const shown = flagItems.slice(0, MAX_CHIPS);
-    const hidden = flagItems.slice(MAX_CHIPS);
+    // Confirmed red flags come first; "possible" ones only fill spare room.
+    const chipItems = [...flagItems, ...possibleFlags];
+    const shown = chipItems.slice(0, MAX_CHIPS);
+    const hidden = chipItems.slice(MAX_CHIPS);
     const moreChip = hidden.length
       ? h('button', { class: 'chip low', type: 'button', onclick: openTo(hidden[0].rule.id) }, `+${hidden.length} more`)
       : lowItems.length
@@ -332,7 +366,7 @@
       { class: 'chips' },
       shown.map((f) => chipFor(f, openTo(f.rule.id))),
       moreChip,
-      report.goods.slice(0, 2).map((g) => chipFor(g, openTo(g.rule.id)))
+      confirmedGoods.slice(0, 2).map((g) => chipFor(g, openTo(g.rule.id)))
     );
 
     const pending = opts.pending && opts.pending.length
@@ -344,6 +378,13 @@
           'div',
           { class: 'panel', id: 'tcrf-panel' },
           flagItems.length ? h('div', { class: 'list' }, flagItems.map(findingCard)) : null,
+          possibleItems.length
+            ? [
+                h('h4', { class: 'section' }, 'Possible issues'),
+                h('p', { class: 'section-note' }, 'These sentences mean something similar, but aren’t worded the usual way. Read the quote to decide.'),
+                h('div', { class: 'list' }, possibleItems.map(findingCard))
+              ]
+            : null,
           lowItems.length
             ? [h('h4', { class: 'section' }, 'Common fine print, good to know'), h('div', { class: 'list' }, lowItems.map(findingCard))]
             : null,
@@ -366,13 +407,14 @@
         )
       : null;
 
+    const level = displayLevel(report);
     const card = h(
       'section',
-      { class: 'card', 'data-level': report.level, role: 'region', 'aria-label': 'Fine print check by Terms & Conditions Red-Flagger' },
+      { class: 'card', 'data-level': level, role: 'region', 'aria-label': 'Fine print check by Terms & Conditions Red-Flagger' },
       h(
         'div',
         { class: 'bar' },
-        h('div', { class: 'shield', 'aria-hidden': 'true' }, icons.shield(report.level, 22)),
+        h('div', { class: 'shield', 'aria-hidden': 'true' }, icons.shield(level, 22)),
         h('div', { class: 'headline' }, h('p', { class: 'title' }, title), h('p', { class: 'sub' }, sub)),
         h(
           'div',
@@ -387,7 +429,7 @@
           h('button', { class: 'icon-btn', type: 'button', title: 'Close', 'aria-label': 'Close', onclick: hide }, icons.close())
         )
       ),
-      flagItems.length || lowItems.length || report.goods.length ? chips : null,
+      chipItems.length || lowItems.length || confirmedGoods.length ? chips : null,
       pending,
       h('p', { class: 'notice', role: 'status', 'aria-live': 'polite' }),
       panel
@@ -401,20 +443,28 @@
     return card;
   }
 
+  /** "No red flags" is green only when nothing at all was found, not even a possible issue. */
+  function displayLevel(report) {
+    return report.level === 'none' && report.counts.possible ? 'low' : report.level;
+  }
+
   function renderPill() {
     const { report } = current;
-    const { high, medium, low } = report.counts;
+    const { high, medium, low, possible } = report.counts;
     const label = high
       ? plural(high, 'red flag', 'red flags')
       : medium
         ? `${medium} to check`
         : low
           ? 'Fine print notes'
-          : 'No red flags';
+          : possible
+            ? 'Possible issues'
+            : 'No red flags';
+    const level = displayLevel(report);
     return h(
       'button',
-      { class: 'pill', type: 'button', 'data-level': report.level, onclick: restore, title: 'Open Red-Flagger', 'aria-label': `${label} in the fine print. Open details.` },
-      icons.shield(report.level, 18),
+      { class: 'pill', type: 'button', 'data-level': level, onclick: restore, title: 'Open Red-Flagger', 'aria-label': `${label} in the fine print. Open details.` },
+      icons.shield(level, 18),
       h('span', null, label)
     );
   }
@@ -502,21 +552,13 @@
   --accent: var(--high-accent); --accent-fg: var(--high); --accent-bg: var(--high-bg);
   font: 400 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Color Emoji", "Segoe UI Emoji", sans-serif;
   color: var(--fg);
+  color-scheme: light; /* always the light design, even on dark websites */
   -webkit-font-smoothing: antialiased;
   letter-spacing: normal; text-transform: none; text-align: left;
 }
 [data-level="medium"] { --accent: var(--medium-accent); --accent-fg: var(--medium); --accent-bg: var(--medium-bg); }
 [data-level="low"] { --accent: var(--low-accent); --accent-fg: var(--low); --accent-bg: var(--low-bg); }
 [data-level="none"] { --accent: var(--good-accent); --accent-fg: var(--good); --accent-bg: var(--good-bg); }
-@media (prefers-color-scheme: dark) {
-  .card, .pill {
-    --bg: #161b26; --fg: #f5f5f6; --muted: #a4a7ae; --line: #333741; --soft: #0c111d; --link: #84adff; --mark: #713b12;
-    --high: #fda29b; --high-bg: #3d1410; --high-line: #7a271a; --high-accent: #f04438;
-    --medium: #fec84b; --medium-bg: #3a2108; --medium-line: #7a2e0e; --medium-accent: #f79009;
-    --low: #cecfd2; --low-bg: #1f242f; --low-line: #333741; --low-accent: #85888e;
-    --good: #75e0a7; --good-bg: #06291c; --good-line: #085d3a; --good-accent: #17b26a;
-  }
-}
 
 .card {
   pointer-events: auto;
@@ -570,6 +612,19 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .chip.medium { color: var(--medium); background: var(--medium-bg); border-color: var(--medium-line); }
 .chip.low { color: var(--low); background: var(--low-bg); border-color: var(--low-line); padding-left: 10px; }
 .chip.good { color: var(--good); background: var(--good-bg); border-color: var(--good-line); }
+/* Found by meaning only: same colour family, but lighter and dashed, with a "?" */
+.chip.possible { background: var(--bg); border-style: dashed; }
+.chip-q {
+  display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: -1px;
+  border-radius: 50%; border: 1px dashed currentColor; font-size: 10px; font-weight: 700; line-height: 1;
+}
+.section-note { margin: 4px 14px 0; font-size: 12.5px; color: var(--muted); }
+.sev.possible { color: var(--low); background: var(--bg); border: 1px dashed var(--low-line); }
+.finding.possible { border-left-style: dashed; }
+.how {
+  padding: 1px 7px; border-radius: 999px; border: 1px dashed var(--low-line);
+  font-size: 11px; font-weight: 600; color: var(--low); cursor: help;
+}
 
 .pending { display: flex; align-items: center; gap: 8px; margin: -4px 14px 10px 66px; font-size: 12.5px; color: var(--muted); }
 .spinner { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--muted); animation: tcrf-spin .8s linear infinite; }

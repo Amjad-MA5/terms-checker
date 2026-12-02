@@ -120,7 +120,7 @@
             </div>
             <span class="step-num">2</span>
             <h3>It reads</h3>
-            <p>It reads the page and the Terms, Privacy and Billing pages it links to, right on your device.</p>
+            <p>It reads the page and the Terms, Privacy and Billing pages it links to, matching both exact wording and meaning, right on your device.</p>
           </li>
           <li class="step reveal" style="--i: 2">
             <div class="step-art art-chips" aria-hidden="true">
@@ -217,6 +217,13 @@
               <span>Most traps hide in the documents a form links to. They’re fetched from the site without your cookies.</span>
             </span>
             <input type="checkbox" class="switch" id="followLinks" role="switch" />
+          </label>
+          <label class="setting">
+            <span class="setting-text">
+              <strong>Smart matching</strong>
+              <span>Also catches clauses worded in unusual ways by comparing meaning, using a small model that runs on your device. These are marked “possible”.</span>
+            </span>
+            <input type="checkbox" class="switch" id="smartMatching" role="switch" />
           </label>
           <label class="setting">
             <span class="setting-text">

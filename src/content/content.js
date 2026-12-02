@@ -127,7 +127,8 @@
     state.kind = kind || 'page';
 
     const pageSource = { label: 'this page', url: location.href, isPage: true };
-    const pageHits = TCRF.analyzeText(document.body ? document.body.innerText : '', pageSource);
+    const pageHits = await analyze(document.body ? document.body.innerText : '', pageSource);
+    if (scanId !== scanCounter) return;
 
     const boxes = TCRF.findPrecheckedBoxes(document);
     if (boxes.length) {
@@ -172,9 +173,27 @@
     }
   }
 
+  /**
+   * Pattern matching here, plus meaning-based matching in the background worker (which holds the
+   * on-device model). If the worker is unavailable, pattern results are still returned.
+   */
+  async function analyze(text, source) {
+    const doc = TCRF.prepareDocument(text);
+    const hits = TCRF.matchPatterns(doc, source);
+    if (settings.smartMatching !== false && doc.sentences.length) {
+      try {
+        const res = await api.runtime.sendMessage({ type: 'tcrf:semantic', sentences: doc.sentences.map((s) => s.text) });
+        if (res && res.ok) TCRF.addMeaningMatches(hits, doc, res.matches, source);
+      } catch (e) {
+        /* worker unavailable: patterns only */
+      }
+    }
+    return hits;
+  }
+
   async function loadDoc(link) {
     const source = { label: link.label, url: link.url, isPage: false };
-    const key = `dc:${TCRF.RULES_VERSION}:${link.url}`;
+    const key = `dc:${TCRF.RULES_VERSION}:${settings.smartMatching !== false ? 'm' : 'p'}:${link.url}`;
     try {
       const cached = (await api.storage.local.get(key))[key];
       if (cached && Date.now() - cached.ts < DOC_TTL) {
@@ -197,7 +216,7 @@
       const text = TCRF.htmlToText(res.html, res.contentType);
       // Almost no text usually means the page is built by JavaScript and we can't read it.
       if (text.replace(/\s+/g, ' ').trim().length >= 200) {
-        hits = TCRF.analyzeText(text, source);
+        hits = await analyze(text, source);
         ok = true;
       }
     }
@@ -214,7 +233,7 @@
 
   async function seenRecently(report) {
     const sig = report.findings
-      .filter((f) => f.rule.severity !== 'low')
+      .filter((f) => f.rule.severity !== 'low' && !f.possible)
       .map((f) => f.rule.id)
       .sort()
       .join(',');
@@ -266,8 +285,8 @@
       kind: state.kind,
       level: r ? r.level : null,
       counts: r ? r.counts : null,
-      chips: r ? r.findings.map((f) => ({ icon: f.rule.icon, chip: f.rule.chip, severity: f.rule.severity })) : [],
-      goods: r ? r.goods.map((g) => ({ icon: g.rule.icon, chip: g.rule.chip })) : [],
+      chips: r ? r.findings.map((f) => ({ icon: f.rule.icon, chip: f.rule.chip, severity: f.rule.severity, possible: !!f.possible })) : [],
+      goods: r ? r.goods.filter((g) => !g.possible).map((g) => ({ icon: g.rule.icon, chip: g.rule.chip })) : [],
       sources: (r ? r.sources : state.sources || []).map((s) => ({ label: s.label, ok: s.ok, isPage: !!s.isPage })),
       host: TCRF.siteKey(location.hostname),
       paused: TCRF.isPaused(settings, location.hostname),

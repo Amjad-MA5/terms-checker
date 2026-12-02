@@ -105,8 +105,11 @@
 
   function chipList(st) {
     const items = [
-      ...st.chips.filter((c) => c.severity !== 'low').map((c) => h('li', { class: `chip ${c.severity}` }, c.icon, ' ', c.chip)),
-      ...st.chips.filter((c) => c.severity === 'low').map((c) => h('li', { class: 'chip low' }, c.icon, ' ', c.chip)),
+      ...st.chips.filter((c) => c.severity !== 'low' && !c.possible).map((c) => h('li', { class: `chip ${c.severity}` }, c.icon, ' ', c.chip)),
+      ...st.chips
+        .filter((c) => c.possible)
+        .map((c) => h('li', { class: `chip ${c.severity} possible`, title: 'Possible: similar meaning, check the wording' }, c.icon, ' ', c.chip, ' ?')),
+      ...st.chips.filter((c) => c.severity === 'low' && !c.possible).map((c) => h('li', { class: 'chip low' }, c.icon, ' ', c.chip)),
       ...st.goods.map((g) => h('li', { class: 'chip good' }, g.icon, ' ', g.chip))
     ];
     return items.length ? h('ul', { class: 'chips' }, items) : null;
@@ -150,9 +153,11 @@
             ? `${plural(medium, 'thing', 'things')} to check`
             : low
               ? 'Looks fairly standard'
-              : 'No red flags found';
+              : st.counts.possible
+                ? 'No clear red flags'
+                : 'No red flags found';
         return setStatus(
-          flags ? st.level : st.counts.low ? null : 'none',
+          flags ? st.level : st.counts.low || st.counts.possible ? null : 'none',
           h('h2', null, title),
           h('p', { class: 'muted' }, sourcesText(st)),
           chipList(st),

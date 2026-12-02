@@ -19,31 +19,7 @@
   --good-line: #abefc6;
   --primary: #101828;
   --primary-fg: #ffffff;
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #161b26;
-    --fg: #f5f5f6;
-    --muted: #a4a7ae;
-    --line: #333741;
-    --soft: #0c111d;
-    --link: #84adff;
-    --high: #fda29b;
-    --high-bg: #3d1410;
-    --high-line: #7a271a;
-    --medium: #fec84b;
-    --medium-bg: #3a2108;
-    --medium-line: #7a2e0e;
-    --low: #cecfd2;
-    --low-bg: #1f242f;
-    --low-line: #333741;
-    --good: #75e0a7;
-    --good-bg: #06291c;
-    --good-line: #085d3a;
-    --primary: #f5f5f6;
-    --primary-fg: #101828;
-  }
+  color-scheme: light;
 }
 
 * {
@@ -158,6 +134,9 @@ main {
 .chip.good {
   color: var(--good);
   border-color: var(--good-line);
+}
+.chip.possible {
+  border-style: dashed;
 }
 
 .btn {

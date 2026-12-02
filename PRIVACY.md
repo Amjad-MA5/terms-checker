@@ -39,6 +39,7 @@ You can delete all saved results at any time with **Settings → Clear saved res
 - We don't collect personal information, browsing history, form contents, passwords, or payment details.
 - We don't read what you type into forms. The only form details we look at are checkbox labels, to spot pre-ticked options.
 - We don't use remote code. All code ships inside the extension package.
+- Meaning-based matching uses a small language model that is **bundled with the extension and runs on your device**. Nothing is sent to any AI service.
 - We don't transfer data to third parties, and we don't use data for advertising, credit-worthiness, lending, or any purpose unrelated to the extension's single purpose.
 
 ## Permissions explained
