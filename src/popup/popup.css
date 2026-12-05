@@ -39,6 +39,9 @@ body {
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
 }
+.is-android body {
+  width: auto;
+}
 
 .top {
   display: flex;

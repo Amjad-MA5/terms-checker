@@ -1,6 +1,8 @@
 (async function () {
   'use strict';
   const TCRF = globalThis.TCRF;
+  // Firefox for Android shows the popup full-width, so drop the fixed desktop width there.
+  if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('is-android');
   const $ = (id) => document.getElementById(id);
   const statusEl = $('status');
   const HOST_ORIGINS = ['http://*/*', 'https://*/*'];

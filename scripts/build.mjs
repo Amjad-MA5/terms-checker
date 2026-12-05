@@ -136,6 +136,12 @@ const targets = {
         id: GECKO_ID,
         strict_min_version: '140.0',
         data_collection_permissions: { required: ['none'] }
+      },
+      // Tells addons.mozilla.org the add-on also supports Firefox for Android. Without this key AMO
+      // lists it for desktop only. Android 142 is the first release that understands
+      // data_collection_permissions (desktop got it in 140).
+      gecko_android: {
+        strict_min_version: '142.0'
       }
     };
     return ff;

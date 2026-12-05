@@ -4,7 +4,7 @@
 
 **Reads the fine print so you don't have to.** When you're about to sign up for something or pay, Red-Flagger tells you, in plain English, what you'd be agreeing to: automatic renewals, hidden fees, giving up your right to go to court, selling your data, and more.
 
-Free · Private (everything runs on your device) · Open source (MIT) · Chrome, Edge, Brave, Opera, Vivaldi and Firefox
+Free · Private (everything runs on your device) · Open source (MIT) · Chrome, Edge, Brave, Opera, Vivaldi, Firefox and Firefox for Android
 
 ![The banner on a signup page](store/screenshots/1-signup-banner.png)
 
@@ -153,6 +153,12 @@ Needs Firefox 140 or newer, and [Node.js](https://nodejs.org) 18 or newer.
 3. Click **Load Temporary Add-on…** and choose `dist/firefox/manifest.json`.
 
 Firefox removes temporary add-ons when it restarts. After changing the code, run `npm run build` again and click **Reload** on that page.
+
+### Firefox for Android
+
+Needs Firefox for Android 142 or newer. Once the add-on is on addons.mozilla.org, install it from there on your phone. To test a local build on a phone or emulator, turn on **Settings → Remote debugging via USB** in Firefox for Android, connect it with `adb`, and run `npx web-ext run -t firefox-android --source-dir dist/firefox --adb-device <device id>`.
+
+On Android the toolbar button lives in Firefox's **⋮ menu → Extensions → Red-Flagger**, and the banner works the same as on desktop.
 
 ### Try it on the demo pages
 

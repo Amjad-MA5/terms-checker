@@ -107,12 +107,14 @@ async function fetchDocument(rawUrl, senderUrl) {
 
 function setBadge(tabId, count, level) {
   if (tabId == null || tabId < 0) return;
+  // Badges are a toolbar feature; skip quietly anywhere the API is missing (e.g. some mobile builds).
+  if (!chrome.action || !chrome.action.setBadgeText) return;
   // A number for red flags; a green tick when we checked and found only common boilerplate or nothing.
   const text = level === 'clear' ? '' : count > 0 ? String(count) : '✓';
   chrome.action.setBadgeText({ tabId, text }).catch(() => {});
   if (text) {
     const color = count > 0 ? BADGE_COLORS[level] || BADGE_COLORS.low : BADGE_COLORS.none;
-    chrome.action.setBadgeBackgroundColor({ tabId, color }).catch(() => {});
+    if (chrome.action.setBadgeBackgroundColor) chrome.action.setBadgeBackgroundColor({ tabId, color }).catch(() => {});
     if (chrome.action.setBadgeTextColor) chrome.action.setBadgeTextColor({ tabId, color: '#FFFFFF' }).catch(() => {});
   }
 }
