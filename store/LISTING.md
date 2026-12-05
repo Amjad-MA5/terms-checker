@@ -191,7 +191,7 @@ To test: open any signup or checkout page (for example a streaming service's "st
 
 Source code: all JavaScript, HTML and CSS is hand-written and included as-is (no bundler, minifier or transpiler). The only generated files are model/vectors.bin and model/vocab.txt, a compressed copy of the MIT-licensed potion-base-8M embedding model (https://huggingface.co/minishlab/potion-base-8M), and the Firefox manifest.json, which scripts/build.mjs makes from src/manifest.json.
 
-To rebuild (Node.js 18+, no npm install needed):
+To rebuild (Node.js 18+, no npm install needed; the web-ext devDependency in package.json is only used for linting and device testing, not for building):
 1. Download model.safetensors and tokenizer.json, model revision bf8b056651a2c21b8d2565580b8569da283cab23, into a folder named model-download:
    https://huggingface.co/minishlab/potion-base-8M/resolve/bf8b056651a2c21b8d2565580b8569da283cab23/model.safetensors
    https://huggingface.co/minishlab/potion-base-8M/resolve/bf8b056651a2c21b8d2565580b8569da283cab23/tokenizer.json

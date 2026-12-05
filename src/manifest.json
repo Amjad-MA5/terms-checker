@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Terms & Conditions Red-Flagger",
   "short_name": "Red-Flagger",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Spots auto-renewals, forced arbitration, data selling and other fine-print traps on signup and checkout pages.",
   "homepage_url": "https://github.com/Amjad-MA5/terms-checker",
   "icons": {
