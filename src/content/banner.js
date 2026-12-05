@@ -69,8 +69,8 @@
     el.setAttribute('class', 'mark');
     const shapes = [
       ['rect', { x: 16, y: 16, width: 96, height: 96, rx: 24, fill: '#1c1c20' }],
-      ['rect', { x: 39, y: 33, width: 8.5, height: 62, rx: 4.25, fill: '#f4f4f5' }],
-      ['path', { d: 'M47.5 37C60 30 72 44 89 37V68C72 75 60 61 47.5 68Z', fill: '#e5484d' }]
+      ['path', { d: 'M50 37H86L74.5 51.5L86 66H50Z', fill: '#e5484d', stroke: '#e5484d', 'stroke-width': 7, 'stroke-linejoin': 'round' }],
+      ['rect', { x: 38, y: 31, width: 10, height: 66, rx: 5, fill: '#f4f4f5' }]
     ];
     for (const [tag, attrs] of shapes) {
       const shape = document.createElementNS(SVG_NS, tag);
