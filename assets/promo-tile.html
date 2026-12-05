@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <title>Promo tile 440x280</title>
+    <!-- Brand: the icon's charcoal tile (#2A2A30 → #111114) with the flag's red (#E5484D) as the only accent. -->
     <style>
       html,
       body {
@@ -12,14 +13,31 @@
         overflow: hidden;
       }
       body {
-        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-        background: radial-gradient(120% 140% at 0% 0%, #2e3d60 0%, #141c33 60%, #0d1326 100%);
-        color: #fff;
+        position: relative;
+        font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI Variable Display', 'Segoe UI', Roboto, sans-serif;
+        background:
+          radial-gradient(70% 90% at 100% 0%, rgba(229, 72, 77, 0.28) 0%, rgba(229, 72, 77, 0) 70%),
+          linear-gradient(180deg, #2a2a30 0%, #111114 100%);
+        color: #fafafa;
         display: flex;
         flex-direction: column;
         justify-content: center;
         padding: 0 32px;
         box-sizing: border-box;
+        -webkit-font-smoothing: antialiased;
+      }
+      /* Faint dot grid, as on the welcome page. */
+      body::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+        background-size: 16px 16px;
+        mask-image: linear-gradient(90deg, transparent 30%, #000 100%);
+        pointer-events: none;
+      }
+      body > * {
+        position: relative;
       }
       .top {
         display: flex;
@@ -30,19 +48,27 @@
         /* icon-128.png has 16px of transparent padding per side; this shows the tile at 64px. */
         width: 86px;
         height: 86px;
-        margin: -11px -11px -11px -11px;
+        margin: -11px;
+        filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
       }
       h1 {
         margin: 0;
         font-size: 30px;
         font-weight: 800;
-        letter-spacing: -0.01em;
+        letter-spacing: -0.02em;
       }
-      p {
-        margin: 14px 0 18px;
-        font-size: 16px;
-        line-height: 1.35;
-        color: #cfd6e6;
+      .tagline {
+        margin: 2px 0 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: #ff8589;
+        letter-spacing: -0.005em;
+      }
+      .lede {
+        margin: 16px 0 18px;
+        font-size: 15.5px;
+        line-height: 1.4;
+        color: #d4d4d8;
         text-wrap: balance;
       }
       .chips {
@@ -55,21 +81,20 @@
         font-weight: 700;
         padding: 5px 10px;
         border-radius: 999px;
-        background: #fef3f2;
-        color: #b42318;
-      }
-      .chip.good {
-        background: #ecfdf3;
-        color: #067647;
+        background: #ffebec;
+        color: #ce2c31;
       }
     </style>
   </head>
   <body>
     <div class="top">
       <img src="../src/icons/icon-128.png" alt="" />
-      <h1>Red-Flagger</h1>
+      <div>
+        <h1>Red-Flagger</h1>
+        <p class="tagline">The fine print, in plain English.</p>
+      </div>
     </div>
-    <p>Spots fine-print traps before you sign up or pay. Free and private.</p>
+    <p class="lede">Spots fine-print traps before you sign up or pay. Free and private.</p>
     <div class="chips">
       <span class="chip">🔁 Auto-renews</span>
       <span class="chip">⚖️ No court</span>

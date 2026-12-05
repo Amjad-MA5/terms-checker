@@ -74,7 +74,19 @@ PRIVATE BY DESIGN
 - Free and open source (MIT licence).
 
 Red-Flagger gives automated summaries and isn't legal advice. It can miss things, but it's a lot better than not reading the fine print at all.
+
+Made by Muhammed Amjad Abdushakkoor. Source code: https://github.com/Amjad-MA5/terms-checker
 ```
+
+## Developer details
+
+| Field | Value |
+|---|---|
+| Publisher / developer name | Muhammed Amjad Abdushakkoor |
+| Website / homepage URL | https://github.com/Amjad-MA5/terms-checker (also the manifest's `homepage_url`) |
+| Support URL | https://github.com/Amjad-MA5/terms-checker/issues |
+
+Use the publisher name above in the Chrome Web Store and Edge developer accounts so the listing, the Firefox "Author" line (set by `scripts/build.mjs` from `package.json`) and the extension's own footer all match.
 
 ## Category
 
@@ -123,7 +135,7 @@ The screenshots use fictional demo sites from `tests/demo/`. Regenerate them wit
 - I do not use or transfer user data for purposes that are unrelated to my item's single purpose
 - I do not use or transfer user data to determine creditworthiness or for lending purposes
 
-**Privacy policy URL:** link to `PRIVACY.md` in your public GitHub repository (for example, `https://github.com/<you>/<repo>/blob/main/PRIVACY.md`). Add your repo URL to the Contact section of `PRIVACY.md` first.
+**Privacy policy URL:** `https://github.com/Amjad-MA5/terms-checker/blob/main/PRIVACY.md` (the repository must be public).
 
 ## Firefox AMO specifics
 
@@ -136,11 +148,11 @@ The screenshots use fictional demo sites from `tests/demo/`. Regenerate them wit
 
 ### Privacy policy field (AMO hosts the text itself, so paste it rather than a link)
 
-Plain text, kept in step with `PRIVACY.md`. Replace the contact line first.
+Plain text, kept in step with `PRIVACY.md`.
 
 ```
 Terms & Conditions Red-Flagger: Privacy Policy
-Last updated: 2 December 2026
+Last updated: 5 December 2026
 
 In short: Red-Flagger does not collect, send or sell any data. Everything is analysed inside your browser. There are no accounts, no analytics, no tracking and no ads, and the developer runs no servers.
 
@@ -167,7 +179,8 @@ CHANGES
 If this policy changes, the updated version will be published here with a new date.
 
 CONTACT
-<your public GitHub repository URL, or a contact email address>
+Red-Flagger is made and maintained by Muhammed Amjad Abdushakkoor (https://github.com/Amjad-MA5).
+Questions or concerns: open an issue at https://github.com/Amjad-MA5/terms-checker/issues
 ```
 
 ## Notes for reviewers (optional field)

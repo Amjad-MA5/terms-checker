@@ -1239,14 +1239,82 @@ label.setting {
 /* ───────────────────────── Footer ───────────────────────── */
 .footer {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 24px;
   margin-top: 112px;
-  padding-top: 24px;
-  padding-bottom: 40px;
+  padding-top: 20px;
+  padding-bottom: 36px;
   border-top: 1px solid var(--border);
   font-size: 13px;
   color: var(--muted);
+}
+.footer p {
+  margin: 0;
+}
+.footer-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.footer-brand img {
+  border-radius: 5px;
+}
+.footer-brand strong {
+  color: var(--fg);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.footer-dot {
+  color: var(--faint);
+}
+/* Small windows: put the disclaimer on its own line instead of leaving a dangling "·". */
+@media (max-width: 560px) {
+  .footer-dot {
+    display: none;
+  }
+  .footer-brand > span:last-child {
+    flex-basis: 100%;
+  }
+}
+
+/* The maker credit: deliberately quiet, it shouldn't compete with the product. */
+.maker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.maker-name {
+  color: var(--fg-2);
+  font-weight: 550;
+}
+.maker-links {
+  display: flex;
+  gap: 2px;
+}
+.maker-link {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--faint);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.maker-link svg {
+  fill: currentColor;
+  stroke: none;
+}
+.maker-link:focus-visible {
+  border-radius: 8px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .maker-link:hover {
+    color: var(--fg);
+    background: var(--surface-2);
+  }
 }
 
 /* ───────────────────────── Toasts ───────────────────────── */

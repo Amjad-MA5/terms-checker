@@ -1,3 +1,5 @@
+<p align="center"><img src="src/icons/icon-128.png" width="96" height="96" alt="Red-Flagger logo: a red flag on a dark tile" /></p>
+
 # Terms & Conditions Red-Flagger
 
 **Reads the fine print so you don't have to.** When you're about to sign up for something or pay, Red-Flagger tells you, in plain English, what you'd be agreeing to: automatic renewals, hidden fees, giving up your right to go to court, selling your data, and more.
@@ -298,7 +300,7 @@ Check them with `sha256sum src/model/*` on Linux or Git Bash, or `shasum -a 256 
    - `dist/red-flagger-source-<version>.zip`, the source code Firefox asks for (see [Building from source](#building-from-source))
 
    If the build says a zip is *in use* (OneDrive or an open browser tab can lock it), it writes a `-rebuilt.zip` next to it. Upload that one.
-3. Make the repository public so [`PRIVACY.md`](PRIVACY.md) has a web address, and put that address (or a contact email) in its Contact section.
+3. Make the repository public so [`PRIVACY.md`](PRIVACY.md) has a web address (its Contact section already points to this repo's issues page).
 4. Submit, using the copy-and-paste text in [`store/LISTING.md`](store/LISTING.md):
    - **Chrome Web Store:** <https://chrome.google.com/webstore/devconsole>. One-time developer fee. Upload the Chrome zip. Extensions that run on all sites usually take a few days to review.
    - **Microsoft Edge Add-ons:** <https://partner.microsoft.com/dashboard/microsoftedge>. Free. Upload the same Chrome zip.
@@ -320,3 +322,7 @@ Check them with `sha256sum src/model/*` on Linux or Git Bash, or `shasum -a 256 
 ## License
 
 [MIT](LICENSE). Free to use, change and share. The bundled language model is also MIT; see [`src/model/NOTICE.md`](src/model/NOTICE.md).
+
+---
+
+<sub>Made by Muhammed Amjad Abdushakkoor · [LinkedIn](https://www.linkedin.com/in/muhammed-amjad-ma5/) · [GitHub](https://github.com/Amjad-MA5)</sub>

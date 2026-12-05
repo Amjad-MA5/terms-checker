@@ -58,6 +58,28 @@
     return el;
   }
 
+  /** The Red-Flagger mark (assets/icon.svg in flat colours), so the banner is recognisable on any site. */
+  function brandMark(size) {
+    const el = document.createElementNS(SVG_NS, 'svg');
+    el.setAttribute('viewBox', '16 16 96 96');
+    el.setAttribute('width', size);
+    el.setAttribute('height', size);
+    el.setAttribute('aria-hidden', 'true');
+    el.setAttribute('focusable', 'false');
+    el.setAttribute('class', 'mark');
+    const shapes = [
+      ['rect', { x: 16, y: 16, width: 96, height: 96, rx: 24, fill: '#1c1c20' }],
+      ['rect', { x: 39, y: 33, width: 8.5, height: 62, rx: 4.25, fill: '#f4f4f5' }],
+      ['path', { d: 'M47.5 37C60 30 72 44 89 37V68C72 75 60 61 47.5 68Z', fill: '#e5484d' }]
+    ];
+    for (const [tag, attrs] of shapes) {
+      const shape = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) shape.setAttribute(k, v);
+      el.append(shape);
+    }
+    return el;
+  }
+
   // ───────────────────────── icons ─────────────────────────
   // One line-icon set (24px grid, 2px stroke) so every finding reads the same on every OS,
   // instead of emoji that look different on Windows, macOS and Android.
@@ -525,7 +547,7 @@
             h(
               'div',
               { class: 'foot-row' },
-              h('span', { class: 'disclaimer' }, 'Automated plain-English check by Red-Flagger, not legal advice.'),
+              h('span', { class: 'disclaimer' }, brandMark(14), h('span', null, 'Automated plain-English check by ', h('strong', null, 'Red-Flagger'), ', not legal advice.')),
               opts.onPause
                 ? h('button', { class: 'linkish', type: 'button', onclick: opts.onPause }, `Don’t check ${opts.host || 'this site'}`)
                 : null
@@ -903,6 +925,9 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
 .src.fail { color: var(--muted); }
 .src.fail svg { color: var(--medium); }
 .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; }
+.disclaimer { display: inline-flex; align-items: center; gap: 6px; }
+.disclaimer .mark { flex: none; border-radius: 3px; }
+.disclaimer strong { font-weight: 600; color: var(--fg-2); }
 .foot .linkish { color: var(--muted); }
 .foot .linkish:hover { color: var(--fg); }
 

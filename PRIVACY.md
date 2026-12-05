@@ -1,6 +1,6 @@
 # Privacy Policy: Terms & Conditions Red-Flagger
 
-_Last updated: 2 December 2026_
+_Last updated: 5 December 2026_
 
 Terms & Conditions Red-Flagger ("the extension") is a free, open-source browser extension that highlights risky clauses in the fine print of signup and checkout pages. It was built so that it doesn't need your data.
 
@@ -57,5 +57,7 @@ The extension gives automated, plain-English summaries. It can miss things or be
 If this policy changes, the new version will be published at the same address with a new "Last updated" date.
 
 ## Contact
+
+Red-Flagger is made and maintained by Muhammed Amjad Abdushakkoor ([GitHub](https://github.com/Amjad-MA5), [LinkedIn](https://www.linkedin.com/in/muhammed-amjad-ma5/)).
 
 Questions or concerns: open an issue on the project's GitHub page: https://github.com/Amjad-MA5/terms-checker/issues

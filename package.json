@@ -4,6 +4,18 @@
   "private": true,
   "description": "Browser extension that flags auto-renewals, forced arbitration, data selling and other fine-print traps on signup and checkout pages.",
   "license": "MIT",
+  "author": {
+    "name": "Muhammed Amjad Abdushakkoor",
+    "url": "https://github.com/Amjad-MA5"
+  },
+  "homepage": "https://github.com/Amjad-MA5/terms-checker#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Amjad-MA5/terms-checker.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Amjad-MA5/terms-checker/issues"
+  },
   "scripts": {
     "test": "node --test tests/",
     "build": "node scripts/build.mjs",

@@ -19,6 +19,8 @@ const GECKO_ID = '{6f1c8a3e-5b2d-4e7a-9c41-2d8f0b7e3a95}';
 
 const manifest = JSON.parse(readFileSync(join(src, 'manifest.json'), 'utf8'));
 const version = manifest.version;
+const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+const authorName = typeof pkg.author === 'string' ? pkg.author : pkg.author && pkg.author.name;
 
 function listFiles(dir) {
   const out = [];
@@ -127,6 +129,8 @@ const targets = {
     const ff = structuredClone(m);
     ff.background = { scripts: ['shared/vectors.js', 'content/rules.js', 'content/examples.js', 'background.js'] };
     delete ff.minimum_chrome_version;
+    // Firefox shows this as "Author" in about:addons. Chrome has no such display field, so it's Firefox-only.
+    if (authorName) ff.author = authorName;
     ff.browser_specific_settings = {
       gecko: {
         id: GECKO_ID,

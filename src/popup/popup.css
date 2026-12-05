@@ -1,23 +1,25 @@
+/* Neutrals, accent, link and type follow the brand tokens in options/options.css. */
 :root {
   --bg: #ffffff;
-  --fg: #101828;
-  --muted: #475467;
-  --line: #e4e7ec;
-  --soft: #f8f9fb;
-  --link: #175cd3;
+  --fg: #09090b;
+  --muted: #52525b;
+  --line: #e4e4e7;
+  --soft: #fafafa;
+  --link: #0d74ce;
+  --accent: #e5484d;
   --high: #b42318;
   --high-bg: #fef3f2;
   --high-line: #fecdca;
   --medium: #b54708;
   --medium-bg: #fffaeb;
   --medium-line: #fedf89;
-  --low: #344054;
-  --low-bg: #f2f4f7;
-  --low-line: #d0d5dd;
+  --low: #3f3f46;
+  --low-bg: #f4f4f5;
+  --low-line: #d4d4d8;
   --good: #067647;
   --good-bg: #ecfdf3;
   --good-line: #abefc6;
-  --primary: #101828;
+  --primary: #09090b;
   --primary-fg: #ffffff;
   color-scheme: light;
 }
@@ -31,9 +33,11 @@ body {
 }
 body {
   width: 340px;
-  font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
   color: var(--fg);
   background: var(--bg);
+  -webkit-font-smoothing: antialiased;
 }
 
 .top {
@@ -48,6 +52,7 @@ body {
   font-size: 15px;
   font-weight: 700;
   line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 .tagline {
   margin: 0;
@@ -223,11 +228,11 @@ input:focus-visible {
   height: 16px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.3);
+  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.3);
   transition: transform 0.15s;
 }
 .switch input:checked {
-  background: #d92d20;
+  background: var(--accent);
 }
 .switch input:checked::after {
   transform: translateX(16px);
