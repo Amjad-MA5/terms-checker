@@ -156,7 +156,11 @@ Firefox removes temporary add-ons when it restarts. After changing the code, run
 
 ### Firefox for Android
 
-Needs Firefox for Android 142 or newer. Once the add-on is on addons.mozilla.org, install it from there on your phone. To test a local build on a phone or emulator, turn on **Settings → Remote debugging via USB** in Firefox for Android, connect it with `adb`, and run `npx web-ext run -t firefox-android --source-dir dist/firefox --adb-device <device id>`.
+Needs Firefox for Android 142 or newer. Once the add-on is on addons.mozilla.org, install it from there on your phone. To test a local build on a phone or emulator:
+
+1. In Firefox for Android, turn on **Settings → Remote debugging via USB**, and connect the device with `adb` (`adb devices` lists its id).
+2. Run `npm run build`, then `npx web-ext run -t firefox-android --source-dir dist/firefox --adb-device <device id>`. (`web-ext` is a dev dependency, so run `npm install` once first.)
+3. For the demo pages, run `npm run demo` and `adb reverse tcp:8787 tcp:8787`, then open `http://localhost:8787/signup.html` in Firefox on the device. web-ext's `--start-url` doesn't work on Android. Use `localhost` rather than the emulator's `10.0.2.2` address: on `10.0.2.2` the linked Terms and Privacy pages show as *couldn't read*.
 
 On Android the toolbar button lives in Firefox's **⋮ menu → Extensions → Red-Flagger**, and the banner works the same as on desktop.
 

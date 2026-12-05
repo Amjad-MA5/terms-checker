@@ -28,5 +28,8 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "web-ext": "^10.9.0"
   }
 }
